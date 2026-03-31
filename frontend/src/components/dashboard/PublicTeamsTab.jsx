@@ -214,6 +214,8 @@ export default function PublicTeamsTab({ user, team }) {
               onContactClick={() => setSelectedUser(null)}
               avatarUrl={selectedUser.avatarUrl ? `http://localhost:5000${selectedUser.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${selectedUser.username}`}
               showUserInfo={true}
+              bio={selectedUser.bio}
+              teamName={selectedUser.teamName}
               enableTilt={true}
               enableMobileTilt={true}
               behindGlowColor={selectedUser.teamId ? "rgba(239, 68, 68, 0.4)" : "rgba(16, 185, 129, 0.4)"}

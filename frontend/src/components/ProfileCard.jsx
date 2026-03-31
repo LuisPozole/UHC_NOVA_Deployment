@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 
 const DEFAULT_INNER_GRADIENT = 'linear-gradient(145deg,#60496e8c 0%,#71C4FF44 100%)';
 
@@ -47,8 +47,11 @@ const ProfileCardComponent = ({
   status = 'Online',
   contactText = 'Contact',
   showUserInfo = true,
-  onContactClick
+  onContactClick,
+  bio,
+  teamName
 }) => {
+  const [isFlipped, setIsFlipped] = useState(false);
   const wrapRef = useRef(null);
   const shellRef = useRef(null);
 
@@ -249,6 +252,7 @@ const ProfileCardComponent = ({
     shell.addEventListener('pointerleave', pointerLeaveHandler);
 
     const handleClick = () => {
+      setIsFlipped(prev => !prev);
       if (!enableMobileTilt || location.protocol !== 'https:') return;
       const anyMotion = window.DeviceMotionEvent;
       if (anyMotion && typeof anyMotion.requestPermission === 'function') {
@@ -440,45 +444,70 @@ const ProfileCardComponent = ({
             e.currentTarget.style.transform = 'translateZ(0) rotateX(0deg) rotateY(0deg)';
           }}>
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 w-full h-full"
+            style={{
+              transformStyle: 'preserve-3d',
+              transition: 'transform 0.8s cubic-bezier(0.23, 1, 0.32, 1)',
+              transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+              pointerEvents: 'none'
+            }}
+          >
+          
+          {/* FRONTAL LAYER */}
+          <div
+            className="absolute inset-0 pointer-events-auto overflow-hidden"
             style={{
               backgroundImage: 'var(--inner-gradient)',
               backgroundColor: 'rgba(0, 0, 0, 0.9)',
               borderRadius: cardRadius,
               display: 'grid',
-              gridArea: '1 / -1'
+              gridArea: '1 / -1',
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden'
             }}>
-            {/* Shine layer */}
-            <div style={shineStyle} />
-
-            {/* Glare layer */}
-            <div style={glareStyle} />
-
-            {/* Avatar content */}
+            {/* 1. Avatar Photo Layer (Underneath holographics) */}
             <div
               className="overflow-visible backface-hidden"
               style={{
-                mixBlendMode: 'luminosity',
-                transform: 'translateZ(2px)',
+                transform: 'translateZ(0.5px)',
                 gridArea: '1 / -1',
                 borderRadius: cardRadius,
-                pointerEvents: 'none'
+                pointerEvents: 'none',
+                zIndex: 1
               }}>
               <img
-                className="w-full absolute left-1/2 bottom-[-1px] backface-hidden will-change-transform transition-transform duration-[120ms] ease-out"
+                className="w-full h-full object-cover absolute left-1/2 top-1/2 backface-hidden will-change-transform transition-transform duration-[120ms] ease-out"
                 src={avatarUrl}
                 alt={`${name || 'User'} avatar`}
                 loading="lazy"
                 style={{
-                  transformOrigin: '50% 100%',
+                  transformOrigin: '50% 50%',
                   transform:
-                    'translateX(calc(-50% + (var(--pointer-from-left) - 0.5) * 6px)) translateZ(0) scaleY(calc(1 + (var(--pointer-from-top) - 0.5) * 0.02)) scaleX(calc(1 + (var(--pointer-from-left) - 0.5) * 0.01))',
+                    'translate(-50%, -50%) translateZ(0) scaleY(calc(1 + (var(--pointer-from-top) - 0.5) * 0.02)) scaleX(calc(1 + (var(--pointer-from-left) - 0.5) * 0.01))',
                   borderRadius: cardRadius
                 }}
                 onError={e => {
                   const t = e.target;
                   t.style.display = 'none';
                 }} />
+            </div>
+
+            {/* 2. Shine layer */}
+            <div style={shineStyle} />
+
+            {/* 3. Glare layer */}
+            <div style={glareStyle} />
+
+            {/* 4. Overlay Content Layer (User Info & Details stay on top) */}
+            <div
+              className="overflow-visible backface-hidden"
+              style={{
+                transform: 'translateZ(2px)',
+                gridArea: '1 / -1',
+                borderRadius: cardRadius,
+                pointerEvents: 'none',
+                zIndex: 5
+              }}>
               {showUserInfo && (
                 <div
                   className="absolute z-[2] flex items-center justify-between backdrop-blur-[30px] border border-white/10 pointer-events-auto"
@@ -531,18 +560,17 @@ const ProfileCardComponent = ({
               style={{
                 transform:
                   'translate3d(calc(var(--pointer-from-left) * -6px + 3px), calc(var(--pointer-from-top) * -6px + 3px), 0.1px)',
-                mixBlendMode: 'luminosity',
                 gridArea: '1 / -1',
                 borderRadius: cardRadius,
                 pointerEvents: 'none'
               }}>
               <div
-                className="w-full absolute flex flex-col"
-                style={{ top: '3em', display: 'flex', gridArea: 'auto' }}>
+                className="w-[85%] max-w-[280px] absolute left-1/2 -translate-x-1/2 flex flex-col items-center justify-center rounded-2xl bg-black/20 backdrop-blur-sm border border-white/5 py-1.5 shadow-lg"
+                style={{ top: '1.5em', display: 'flex', gridArea: 'auto' }}>
                 <h3
                   className="font-semibold m-0"
                   style={{
-                    fontSize: 'min(5svh, 3em)',
+                    fontSize: 'min(4.5svh, 2.6em)',
                     backgroundImage: 'linear-gradient(to bottom, #fff, #6f6fbe)',
                     backgroundSize: '1em 1.5em',
                     WebkitTextFillColor: 'transparent',
@@ -551,7 +579,8 @@ const ProfileCardComponent = ({
                     display: 'block',
                     gridArea: 'auto',
                     borderRadius: '0',
-                    pointerEvents: 'auto'
+                    pointerEvents: 'auto',
+                    filter: 'drop-shadow(0px 2px 4px rgba(0,0,0,0.8))'
                   }}>
                   {name}
                 </h3>
@@ -559,8 +588,8 @@ const ProfileCardComponent = ({
                   className="font-semibold whitespace-nowrap mx-auto w-min"
                   style={{
                     position: 'relative',
-                    top: '-12px',
-                    fontSize: '16px',
+                    top: '-10px',
+                    fontSize: '15px',
                     margin: '0 auto',
                     backgroundImage: 'linear-gradient(to bottom, #fff, #4a4ac0)',
                     backgroundSize: '1em 1.5em',
@@ -570,13 +599,52 @@ const ProfileCardComponent = ({
                     display: 'block',
                     gridArea: 'auto',
                     borderRadius: '0',
-                    pointerEvents: 'auto'
+                    pointerEvents: 'auto',
+                    filter: 'drop-shadow(0px 2px 4px rgba(0,0,0,0.8))'
                   }}>
                   {title}
                 </p>
               </div>
             </div>
           </div>
+          
+          {/* BACK LAYER */}
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center pointer-events-auto overflow-hidden"
+            style={{
+              backgroundImage: 'var(--inner-gradient)',
+              backgroundColor: 'rgba(5, 5, 10, 0.95)',
+              borderRadius: cardRadius,
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              transform: 'rotateY(180deg)',
+              border: '1px solid rgba(255,255,255,0.05)'
+            }}>
+            
+            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/20 flex items-center justify-center mb-6 shadow-xl">
+              <svg className="w-8 h-8 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            
+            <h4 className="text-xl font-black italic uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-gray-200 to-gray-500 mb-2">
+              Lema de Combate
+            </h4>
+            
+            <p className="text-[13px] font-mono text-gray-400 italic mt-6 mb-8 max-w-[90%] leading-relaxed bg-black/40 p-4 rounded-xl border border-white/5 shadow-inner">
+              "{bio ? (bio.length > 180 ? bio.substring(0, 177) + '...' : bio) : 'Sin registros en el códice.'}"
+            </p>
+
+            <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent my-6" />
+
+            <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/40 mb-2">Escuadrón Actual</h4>
+            <div className="px-6 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md">
+              <span className="text-sm font-black uppercase text-white tracking-widest">{teamName || 'Agente Libre (Ninguno)'}</span>
+            </div>
+
+            <p className="text-[10px] text-gray-600 uppercase tracking-widest font-bold absolute bottom-8 opacity-50">Toca para volver</p>
+          </div>
+
+          </div> {/* CLOSE FLIPPER CONTAINER */}
+
         </section>
       </div>
     </div>

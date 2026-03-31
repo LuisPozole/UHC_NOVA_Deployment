@@ -94,6 +94,8 @@ export default function ProfileTab({ user, onProfileUpdated }) {
               contactText="Identificación Cifrada"
               avatarUrl={preview}
               showUserInfo={true}
+              bio={bio}
+              teamName={user?.team?.name || (user?.teamId ? 'Escuadrón Oficial' : null)}
               enableTilt={true}
               enableMobileTilt={true}
               behindGlowColor="rgba(168, 85, 247, 0.4)"
