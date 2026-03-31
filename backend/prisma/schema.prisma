@@ -15,8 +15,6 @@ model User {
   email     String   @unique
   password  String
   username             String
-  isVerified           Boolean  @default(false)
-  verificationToken    String?
   resetPasswordToken   String?
   resetPasswordExpires DateTime?
   avatarUrl            String?
@@ -25,6 +23,7 @@ model User {
   teamId               Int?
   team                 Team?    @relation("TeamMembers", fields: [teamId], references: [id])
   captainOf            Team?    @relation("TeamCaptain")
+  applications         Application[] @relation("UserApplications")
 }
 
 model Team {
@@ -35,8 +34,10 @@ model Team {
   members      User[]   @relation("TeamMembers")
   isRegistered Boolean  @default(false)
   registrationStatus String @default("DRAFT") // DRAFT, PENDING, APPROVED, REJECTED
+  allowIncomplete    Boolean @default(false)
   paymentProofUrl    String?
   invitations  Invitation[]
+  applications Application[]
 }
 
 model Invitation {
@@ -45,4 +46,16 @@ model Invitation {
   team         Team     @relation(fields: [teamId], references: [id])
   inviteeEmail String
   status       String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+}
+
+model Application {
+  id           Int      @id @default(autoincrement())
+  teamId       Int
+  team         Team     @relation(fields: [teamId], references: [id])
+  applicantId  Int
+  applicant    User     @relation("UserApplications", fields: [applicantId], references: [id])
+  status       String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  message      String?
+  direction    String   @default("USER_TO_TEAM") // USER_TO_TEAM, TEAM_TO_USER
+  createdAt    DateTime @default(now())
 }

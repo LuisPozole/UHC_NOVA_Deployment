@@ -9,7 +9,6 @@ export default function Register() {
   const [username, setUsername] = useState('');
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
-  const [success,  setSuccess]  = useState(false);
   const [loading,  setLoading]  = useState(false);
   const [mounted,  setMounted]  = useState(false);
 
@@ -30,10 +29,14 @@ export default function Register() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error en el registro');
       
-      sileo.success("¡Cuenta forjada! Revisa tu correo electrónico.");
-      setSuccess(true);
+      sileo.success({ title: "¡Reclutamiento Exitoso!", description: "Ahora ya eres parte del equipo. Entrando al nexo..." });
+      
+      // Auto-login logic
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      navigate('/dashboard');
     } catch (err) {
-      sileo.error(err.message);
+      sileo.error({ title: "Fallo en el Registro", description: err.message });
     } finally {
       setLoading(false);
     }
@@ -169,20 +172,6 @@ export default function Register() {
               }}>Únete a la Nova</h1>
             </div>
 
-            {success ? (
-              <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                <div style={{ width:60, height:60, borderRadius:'50%', background:'linear-gradient(135deg,#b478ff,#2F4BC0)', margin:'0 auto 2rem', display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontSize:30 }}>
-                  ✓
-                </div>
-                <h2 style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:'2rem', letterSpacing:'0.05em', color:'#fff', margin:0, lineHeight:1.1, marginBottom: '1rem' }}>REVISA TU CORREO</h2>
-                <p style={{ fontFamily:"'Space Mono',monospace", fontSize:'12px', color:'rgba(255,255,255,0.7)' }}>
-                  Hemos enviado un enlace de confirmación a:<br/><strong style={{color:'#b478ff'}}>{email}</strong>
-                </p>
-                <p style={{ fontFamily:"'Space Mono',monospace", fontSize:'11px', color:'rgba(255,255,255,0.4)', marginTop: '1rem' }}>
-                  Abre el enlace para verificar tu cuenta y poder ingresar al Nexo.
-                </p>
-              </div>
-            ) : (
               <form onSubmit={handleSubmit}>
                 <div style={{display:'flex',flexDirection:'column',gap:'1.6rem',marginBottom:'2rem'}}>
                   <FloatInput id="username" label="Nombre de Jugador"
@@ -217,7 +206,6 @@ export default function Register() {
                   ) : 'Forjar Cuenta \u00a0→'}
                 </button>
               </form>
-            )}
 
             <div style={{display:'flex',alignItems:'center',gap:'1rem',margin:'1.8rem 0'}}>
               <div style={{flex:1,height:'1px',background:'rgba(120,80,200,0.2)'}}/>

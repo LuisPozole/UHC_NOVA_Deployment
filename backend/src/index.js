@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { sendVerificationEmail, sendPasswordResetEmail } = require('./utils/mailer');
+const { sendWelcomeEmail, sendPasswordResetEmail, sendTeamInviteEmail } = require('./utils/mailer');
 
 // Ensure uploads folder exists
 const uploadDir = path.join(__dirname, '../uploads/profiles');
@@ -42,32 +42,40 @@ app.post('/api/auth/register', async (req, res) => {
   const { email, password, username } = req.body;
   
   if (!email || !password || !username) {
-    return res.status(400).json({ error: 'All fields are required' });
+    return res.status(400).json({ error: 'Todos los campos son obligatorios.' });
   }
 
   try {
     const existingUser = await prisma.user.findUnique({ where: { email } });
-    if (existingUser) return res.status(400).json({ error: 'Email already exists' });
+    if (existingUser) return res.status(400).json({ error: 'Este correo ya está siendo utilizado en otra cuenta.' });
+
+    const existingUsername = await prisma.user.findFirst({ where: { username } });
+    if (existingUsername) return res.status(400).json({ error: 'Este nombre de usuario ya está en uso.' });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const verificationToken = crypto.randomBytes(32).toString('hex');
 
     const user = await prisma.user.create({
       data: {
         email,
         username,
         password: hashedPassword,
-        verificationToken,
       }
     });
 
-    // Send verification email
-    await sendVerificationEmail(user.email, verificationToken);
+    // Send welcome email (no await inside the main flow block to improve response time, but leaving await is fine)
+    await sendWelcomeEmail(user.email, user.username);
 
-    res.json({ message: 'Registration successful. Please check your email to verify your account.' });
+    // Auto-Login: Create token and respond just like login
+    const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+    
+    res.json({
+      message: 'Registro exitoso. ¡Bienvenido a UHC NOVA!',
+      token,
+      user: { id: user.id, email: user.email, username: user.username, teamId: user.teamId, avatarUrl: user.avatarUrl, bio: user.bio, role: user.role }
+    });
   } catch (error) {
     console.error("Register Error:", error);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Error del servidor. Por favor intenta de nuevo más tarde.' });
   }
 });
 
@@ -76,44 +84,23 @@ app.post('/api/auth/login', async (req, res) => {
 
   try {
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) return res.status(400).json({ error: 'Invalid credentials' });
+    if (!user) return res.status(400).json({ error: 'Credenciales inválidas.' });
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(400).json({ error: 'Invalid credentials' });
+    if (!isMatch) return res.status(400).json({ error: 'Credenciales inválidas.' });
 
-    if (!user.isVerified) {
-      return res.status(403).json({ error: 'Please verify your email before logging in.' });
-    }
+    // Nota: Se removió la verificación obligatoria de isVerified
+    // para permitir que los usuarios entren directo después del registro.
 
     const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id: user.id, email: user.email, username: user.username, teamId: user.teamId, avatarUrl: user.avatarUrl, bio: user.bio, role: user.role } });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Error interno del servidor.' });
   }
 });
 
-// Verify Email Route
-app.get('/api/auth/verify/:token', async (req, res) => {
-  try {
-    const { token } = req.params;
-    const user = await prisma.user.findFirst({ where: { verificationToken: token } });
-
-    if (!user) {
-      return res.status(400).json({ error: 'Invalid or expired verification token' });
-    }
-
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { isVerified: true, verificationToken: null }
-    });
-
-    res.json({ message: 'Email verified successfully' });
-  } catch (error) {
-    console.error("Verify Error:", error);
-    res.status(500).json({ error: 'Server error' });
-  }
-});
+// Verificación de Email ha sido removida completamente.
 
 // Forgot Password Route
 app.post('/api/auth/forgot-password', async (req, res) => {
@@ -311,7 +298,7 @@ app.post('/api/teams/register', authMiddleware, uploadReceipt.single('receipt'),
     const user = await prisma.user.findUnique({ where: { id: userId }, include: { team: { include: { members: true } } } });
     if (!user.teamId) return res.status(400).json({ error: 'No estás en un escuadrón' });
     if (user.team.captainId !== userId) return res.status(403).json({ error: 'Solo el comandante puede solicitar el registro oficial.' });
-    if (user.team.members.length !== 4) return res.status(400).json({ error: 'El escuadrón DEBE estar conformado exactamente por 4 miembros para registrarse.' });
+    if (!user.team.allowIncomplete && user.team.members.length !== 4) return res.status(400).json({ error: 'El escuadrón DEBE estar conformado exactamente por 4 miembros para registrarse. (O activa el modo incompleto).' });
     if (!req.file) return res.status(400).json({ error: 'Debe adjuntar la captura del comprobante.' });
 
     // Validate global team limit manually, although we check it at approval time too.
@@ -357,6 +344,9 @@ app.post('/api/teams/invite', authMiddleware, async (req, res) => {
         inviteeEmail
       }
     });
+
+    // Send email notification (non-blocking)
+    sendTeamInviteEmail(inviteeEmail, currentUser.team.name, currentUser.username).catch(err => console.error("Error sending invite email:", err));
 
     res.json({ invite });
   } catch (error) {
@@ -422,14 +412,156 @@ app.get('/api/teams/mine', authMiddleware, async (req, res) => {
     const team = await prisma.team.findUnique({
       where: { id: currentUser.teamId },
       include: {
-        members: { select: { id: true, username: true, email: true } },
-        invitations: { where: { status: 'PENDING' } }
+        members: { select: { id: true, username: true, email: true, avatarUrl: true } },
+        invitations: { where: { status: 'PENDING' } },
+        applications: { where: { status: 'PENDING' }, include: { applicant: { select: { id: true, username: true, email: true, avatarUrl: true, bio: true } } } }
       }
     });
 
-    res.json(team);
+    const myInvites = await prisma.application.findMany({
+      where: { applicantId: userId, status: 'PENDING', direction: 'TEAM_TO_USER' },
+      include: { team: { select: { id: true, name: true } } }
+    });
+
+    res.json({ ...team, myInvites });
   } catch (error) {
     res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Toggle Incomplete status
+app.post('/api/teams/allow-incomplete', authMiddleware, async (req, res) => {
+  const userId = req.user.id;
+  const { allow } = req.body;
+  
+  try {
+    const currentUser = await prisma.user.findUnique({ where: { id: userId }, include: { team: true } });
+    if (!currentUser.teamId) return res.status(400).json({ error: 'No tienes equipo.' });
+    if (currentUser.team.captainId !== userId) return res.status(403).json({ error: 'Solo el capitán puede alterar este ajuste.' });
+    
+    const updated = await prisma.team.update({
+      where: { id: currentUser.teamId },
+      data: { allowIncomplete: allow }
+    });
+    
+    res.json(updated);
+  } catch (error) {
+    res.status(500).json({ error: 'Server error al cambiar estado incompleto' });
+  }
+});
+
+app.post('/api/applications/:teamId', authMiddleware, async (req, res) => {
+  const { teamId } = req.params;
+  const { message } = req.body;
+  const userId = req.user.id;
+
+  try {
+    const currentUser = await prisma.user.findUnique({ where: { id: userId }, include: { team: { include: { members: true } } } });
+    
+    // Check if user is Lobo Solitario or no team
+    if (currentUser.team) {
+       if (currentUser.team.captainId !== userId || currentUser.team.members.length > 1 || !currentUser.team.allowIncomplete) {
+          return res.status(400).json({ error: 'Solo los Lobos Solitarios (equipos de 1 aprobados) pueden postularse.' });
+       }
+    }
+
+    const targetTeam = await prisma.team.findUnique({ where: { id: parseInt(teamId) }, include: { members: true } });
+    if (!targetTeam || !targetTeam.allowIncomplete || targetTeam.members.length >= 4) {
+      return res.status(400).json({ error: 'Este equipo no está reclutando o ya está lleno.' });
+    }
+    
+    const existingApp = await prisma.application.findFirst({
+      where: { applicantId: userId, teamId: parseInt(teamId), status: 'PENDING' }
+    });
+    if (existingApp) return res.status(400).json({ error: 'Ya te has postulado a esta escuadra.' });
+
+    const app = await prisma.application.create({
+      data: { teamId: parseInt(teamId), applicantId: userId, message, direction: 'USER_TO_TEAM' }
+    });
+
+    res.json({ message: 'Postulación enviada exitosamente.', application: app });
+  } catch (error) {
+    res.status(500).json({ error: 'Error del servidor al postularse.' });
+  }
+});
+
+// Invite Wolf
+app.post('/api/applications/invite-wolf/:userId', authMiddleware, async (req, res) => {
+  const { userId: wolfId } = req.params;
+  const { message } = req.body;
+  const leaderId = req.user.id;
+
+  try {
+    const leader = await prisma.user.findUnique({ where: { id: leaderId }, include: { team: { include: { members: true } } }});
+    if (!leader.team || leader.team.captainId !== leaderId || !leader.team.allowIncomplete || leader.team.members.length >= 4) {
+      return res.status(403).json({ error: 'No cumples los requisitos para reclutar lobos.' });
+    }
+
+    const wolf = await prisma.user.findUnique({ where: { id: parseInt(wolfId) }, include: { team: { include: { members: true } } }});
+    if (!wolf.team || !wolf.team.allowIncomplete || wolf.team.members.length !== 1 || wolf.team.registrationStatus !== 'APPROVED') {
+       return res.status(400).json({ error: 'El usuario ya no es un Lobo Solitario disponible.' });
+    }
+
+    const existingApp = await prisma.application.findFirst({
+      where: { applicantId: parseInt(wolfId), teamId: leader.team.id, status: 'PENDING' }
+    });
+    if (existingApp) return res.status(400).json({ error: 'Ya hay una postulación o invitación pendiente con este lobo.' });
+
+    const app = await prisma.application.create({
+      data: { teamId: leader.team.id, applicantId: parseInt(wolfId), message, direction: 'TEAM_TO_USER' }
+    });
+
+    res.json({ message: 'Invitación enviada al Lobo Solitario.', application: app });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al enviar invitación.' });
+  }
+});
+
+// Accept application
+app.post('/api/applications/:id/accept', authMiddleware, async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user.id;
+
+  try {
+    const application = await prisma.application.findUnique({ where: { id: parseInt(id) }, include: { applicant: { include: { team: true } }, team: { include: { members: true } } } });
+    if (!application || application.status !== 'PENDING') return res.status(404).json({ error: 'Postulación inválida o resuelta.' });
+
+    const currentUser = await prisma.user.findUnique({ where: { id: userId }, include: { team: { include: { members: true } } } });
+    if (!currentUser.team) return res.status(403).json({ error: 'No tienes equipo.' });
+
+    if (application.direction === 'USER_TO_TEAM') {
+       // Leader Accepting Wolf
+       if (currentUser.team.captainId !== userId || currentUser.team.id !== application.teamId) return res.status(403).json({ error: 'Solo el capitán destino puede aprobar esto.' });
+       if (currentUser.team.members.length >= 4) return res.status(400).json({ error: 'La escuadra ya tiene 4 miembros.' });
+    } else {
+       // Wolf Accepting Leader
+       if (currentUser.id !== application.applicantId) return res.status(403).json({ error: 'Solo el lobo invitado puede aceptar.' });
+       if (application.team.members.length >= 4) return res.status(400).json({ error: 'La escuadra destino ya se llenó.' });
+    }
+
+    // Handle Lobo Solitario logic
+    if (application.applicant.teamId) {
+      if (application.applicant.team.captainId === application.applicant.id && application.applicant.team.id !== currentUser.team.id) {
+         await prisma.invitation.deleteMany({ where: { teamId: application.applicant.teamId } });
+         await prisma.application.deleteMany({ where: { teamId: application.applicant.teamId } });
+         
+         // Fix: Move members just in case (though it's only 1)
+         await prisma.user.updateMany({ where: { teamId: application.applicant.teamId }, data: { teamId: null } });
+         await prisma.team.delete({ where: { id: application.applicant.teamId } });
+      } else {
+         return res.status(400).json({ error: 'El solicitante ya forma parte de otra escuadra oficial.' });
+      }
+    }
+
+    await prisma.$transaction([
+      prisma.application.update({ where: { id: parseInt(id) }, data: { status: 'ACCEPTED' } }),
+      prisma.user.update({ where: { id: application.applicant.id }, data: { teamId: application.teamId } })
+    ]);
+
+    res.json({ message: 'Nuevo recluta añadido a las filas.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error del servidor al aceptar solicitud.' });
   }
 });
 
@@ -468,6 +600,7 @@ app.post('/api/users/profile', authMiddleware, upload.single('avatar'), async (r
 app.get('/api/teams/all', authMiddleware, async (req, res) => {
   try {
     const teams = await prisma.team.findMany({
+      where: { registrationStatus: 'APPROVED' },
       include: {
         members: { select: { id: true, username: true, avatarUrl: true, bio: true } }
       }
@@ -481,7 +614,7 @@ app.get('/api/teams/all', authMiddleware, async (req, res) => {
 app.get('/api/users/free-agents', authMiddleware, async (req, res) => {
   try {
     const users = await prisma.user.findMany({
-      where: { teamId: null, isVerified: true },
+      where: { teamId: null },
       select: { id: true, username: true, avatarUrl: true, bio: true }
     });
     res.json(users);

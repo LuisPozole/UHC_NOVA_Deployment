@@ -160,3 +160,8 @@ body {
     @apply font-sans;
   }
 }
+
+/* Forzar contorno en las notificaciones Sileo para que siempre sean legibles */
+[data-sileo-toast] {
+  text-shadow: 0px 1px 3px rgba(0,0,0,0.8) !important;
+}

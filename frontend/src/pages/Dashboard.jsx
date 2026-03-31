@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -24,48 +24,51 @@ export default function Dashboard() {
   
   const token = localStorage.getItem('token');
 
+  const fetchDashboardData = useCallback(async () => {
+    if (!token) return;
+    setIsLoading(true);
+    try {
+      // Fetch User
+      const resUser = await fetch('http://localhost:5000/api/users/me', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const userData = await resUser.json();
+      if (!userData.error) {
+        setUser(userData);
+        localStorage.setItem('user', JSON.stringify(userData));
+      }
+
+      // Fetch Team & Invitations
+      const resTeam = await fetch('http://localhost:5000/api/teams/mine', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const teamData = await resTeam.json();
+      
+      if (!teamData || teamData.error) {
+        setTeam(null);
+        const resInv = await fetch('http://localhost:5000/api/invitations', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const invData = await resInv.json();
+        setInvitations(invData);
+      } else {
+        setTeam(teamData);
+        setInvitations([]);
+      }
+    } catch (err) {
+      console.error("Error conectando con el Nexo:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [token]);
+
   useEffect(() => {
     if (!token) {
       navigate('/login');
       return;
     }
-
-    const initDashboard = async () => {
-      setIsLoading(true);
-      try {
-        // Fetch User
-        const resUser = await fetch('http://localhost:5000/api/users/me', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const userData = await resUser.json();
-        if (!userData.error) {
-          setUser(userData);
-          localStorage.setItem('user', JSON.stringify(userData));
-        }
-
-        // Fetch Team & Invitations
-        const resTeam = await fetch('http://localhost:5000/api/teams/mine', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const teamData = await resTeam.json();
-        setTeam(teamData);
-
-        if (!teamData) {
-          const resInv = await fetch('http://localhost:5000/api/invitations', {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          const invData = await resInv.json();
-          setInvitations(invData);
-        }
-      } catch (err) {
-        console.error("Error conectando con el Nexo:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    initDashboard();
-  }, [navigate, token]);
+    fetchDashboardData();
+  }, [navigate, token, fetchDashboardData]);
 
   const handleProfileUpdated = (updatedUser) => {
     setUser(updatedUser);
@@ -169,8 +172,8 @@ export default function Dashboard() {
               className="max-w-7xl mx-auto"
             >
               {activeTab === 'home' && <HomeTab />}
-              {activeTab === 'team' && <TeamTab team={team} invitations={invitations} user={user} onReload={() => window.location.reload()} />}
-              {activeTab === 'public' && <PublicTeamsTab />}
+              {activeTab === 'team' && <TeamTab team={team} invitations={invitations} user={user} onReload={fetchDashboardData} />}
+              {activeTab === 'public' && <PublicTeamsTab user={user} team={team} />}
               {activeTab === 'rules' && <RulesTab />}
               {activeTab === 'profile' && <ProfileTab user={user} onProfileUpdated={handleProfileUpdated} />}
               {activeTab === 'admin' && user?.role === 'ADMIN' && <AdminTab />}

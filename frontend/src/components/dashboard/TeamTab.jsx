@@ -65,6 +65,37 @@ export default function TeamTab({ team, invitations, user, onReload }) {
     }
   };
 
+  const handleAcceptApplication = async (appId) => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/applications/${appId}/accept`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      
+      sileo.success('Lobo solitario añadido a la escuadra');
+      onReload();
+    } catch (err) {
+      sileo.error(err.message);
+    }
+  };
+
+  const handleToggleIncomplete = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/teams/allow-incomplete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ allow: !team.allowIncomplete })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      onReload();
+    } catch(err) {
+      sileo.error(err.message);
+    }
+  };
+
   const handleLeave = async () => {
     try {
       const res = await fetch('http://localhost:5000/api/teams/leave', {
@@ -191,11 +222,69 @@ export default function TeamTab({ team, invitations, user, onReload }) {
 
               {team.invitations && team.invitations.length > 0 && (
                 <div className="mt-6 border-t border-gray-700 pt-6">
-                  <h4 className="text-gray-400 text-xs mb-2 uppercase tracking-widest">Invitaciones Pendientes</h4>
+                  <h4 className="text-gray-400 text-xs mb-2 uppercase tracking-widest">Invitaciones por Email</h4>
                   <div className="space-y-2">
                     {team.invitations.map(inv => (
                       <div key={inv.id} className="text-xs text-gray-400 bg-gray-900/50 p-2 rounded flex justify-between border border-gray-800">
                         {inv.inviteeEmail} <span className="text-orange-400 text-[10px] font-bold tracking-widest">PENDIENTE</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {team.myInvites && team.myInvites.length > 0 && (
+                <div className="mt-6 border-t border-cyan-500/50 pt-6">
+                  <h4 className="text-cyan-400 text-xs mb-2 uppercase tracking-widest font-bold">Ofertas de Escuadras para reclutarte</h4>
+                  <div className="space-y-2">
+                    {team.myInvites.map(app => (
+                      <div key={app.id} className="text-xs text-white bg-cyan-900/20 p-3 rounded flex flex-col gap-2 border border-cyan-500/30">
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-sm uppercase">{app.team.name}</span>
+                          <button onClick={() => handleAcceptApplication(app.id)} className="bg-cyan-600 hover:bg-cyan-500 text-white px-2 py-1 rounded text-[10px] font-bold uppercase transition">
+                             Aceptar Reclutamiento
+                          </button>
+                        </div>
+                        {app.message && <p className="italic text-cyan-300 bg-black/30 p-2 rounded">"{app.message}"</p>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {team.applications?.filter(a => a.direction === 'TEAM_TO_USER').length > 0 && team.captainId === user?.id && (
+                <div className="mt-6 border-t border-gray-700 pt-6">
+                  <h4 className="text-gray-500 text-xs mb-2 uppercase tracking-widest">Ofertas enviadas a Lobos (Esperando respuesta)</h4>
+                  <div className="space-y-2">
+                    {team.applications.filter(a => a.direction === 'TEAM_TO_USER').map(app => (
+                      <div key={app.id} className="text-xs text-gray-400 bg-gray-900/50 p-3 rounded flex flex-col gap-2 border border-gray-800">
+                        <div className="flex justify-between items-center">
+                           <span className="font-bold">{app.applicant.username}</span>
+                           <span className="text-orange-400 text-[10px] font-bold tracking-widest">PENDIENTE</span>
+                        </div>
+                        {app.message && <p className="italic bg-black/30 p-2 rounded text-[10px]">Mensaje enviado: "{app.message}"</p>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {team.applications?.filter(a => a.direction === 'USER_TO_TEAM').length > 0 && team.captainId === user?.id && (
+                <div className="mt-6 border-t border-gray-700 pt-6">
+                  <h4 className="text-orange-400 text-xs mb-2 uppercase tracking-widest font-bold">Postulaciones de Lobos Solitarios</h4>
+                  <div className="space-y-2">
+                    {team.applications.filter(a => a.direction === 'USER_TO_TEAM').map(app => (
+                      <div key={app.id} className="text-xs text-gray-200 bg-orange-900/20 p-3 rounded flex flex-col gap-2 border border-orange-500/30">
+                        <div className="flex justify-between items-center">
+                          <div className="flex gap-2 items-center">
+                             <img src={app.applicant.avatarUrl ? `http://localhost:5000${app.applicant.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${app.applicant.username}`} className="w-6 h-6 rounded-full" />
+                             <span className="font-bold">{app.applicant.username}</span>
+                          </div>
+                          <button onClick={() => handleAcceptApplication(app.id)} className="bg-orange-600 hover:bg-orange-500 text-white px-2 py-1 rounded text-[10px] font-bold uppercase transition">
+                             Reclutar
+                          </button>
+                        </div>
+                        {app.message && <p className="italic text-orange-300 bg-black/30 p-2 rounded">"{app.message}"</p>}
                       </div>
                     ))}
                   </div>
@@ -225,7 +314,23 @@ export default function TeamTab({ team, invitations, user, onReload }) {
                     </div>
                   )}
 
-                  {team.members?.length === 4 ? (
+                  {team.captainId === user?.id && (
+                     <div className="flex items-center gap-3 mb-6 p-3 rounded-lg border border-gray-700 bg-gray-800/50 justify-between">
+                       <div>
+                         <span className="text-sm font-bold text-white block">Modo Lobo Solitario / Incompleto</span>
+                         <span className="text-[10px] text-gray-400 uppercase tracking-widest">Permite inscribirse sin los 4 jugadores</span>
+                       </div>
+                       <button
+                         type="button"
+                         onClick={handleToggleIncomplete}
+                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${team.allowIncomplete ? 'bg-red-500' : 'bg-gray-600'}`}
+                       >
+                         <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${team.allowIncomplete ? 'translate-x-6' : 'translate-x-1'}`} />
+                       </button>
+                     </div>
+                  )}
+
+                  {team.members?.length === 4 || team.allowIncomplete ? (
                     team.captainId === user?.id ? (
                       <form onSubmit={handleRegister} className="flex flex-col gap-3">
                         <input 
@@ -262,7 +367,7 @@ export default function TeamTab({ team, invitations, user, onReload }) {
                   ) : (
                     <div className="p-4 rounded-xl border border-gray-800 bg-gray-900/50 text-center shadow-inner">
                       <p className="text-[10px] text-gray-400 uppercase tracking-widest leading-relaxed">
-                        El escuadrón REQUIERE 4 integrantes activos para liberar el registro. Recluta a más guerreros.
+                        El escuadrón REQUIERE 4 integrantes activos para liberar el registro. Recluta a más guerreros o activa el Modo Incompleto.
                       </p>
                     </div>
                   )}

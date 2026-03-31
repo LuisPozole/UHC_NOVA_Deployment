@@ -85,7 +85,7 @@ export default function Login() {
       localStorage.setItem('user', JSON.stringify(data.user));
       navigate('/dashboard');
     } catch (err) {
-      sileo.error(err.message);
+      sileo.error({ title: "Fallo en el Acceso", description: err.message });
     } finally {
       setLoading(false);
     }

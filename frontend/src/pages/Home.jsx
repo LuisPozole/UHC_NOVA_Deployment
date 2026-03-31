@@ -162,7 +162,7 @@ function LiveTicker() {
 function CountdownTimer() {
   const calculateTimeLeft = () => {
     // Configura aquí la fecha de inicio del torneo
-    const difference = +new Date("2026-04-15T20:00:00") - +new Date();
+    const difference = +new Date("2026-04-26T16:00:00") - +new Date();
     let timeLeft = {};
 
     if (difference > 0) {

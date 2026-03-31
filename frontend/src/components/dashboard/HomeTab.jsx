@@ -6,10 +6,9 @@ export default function HomeTab() {
   const [stats, setStats] = useState({ teamsCount: 0, playersCount: 0 });
   const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
 
-  // Dummy target date (e.g. 7 days from now)
+  // Target date
   useEffect(() => {
-    const target = new Date();
-    target.setDate(target.getDate() + 7);
+    const target = new Date("2026-04-26T16:00:00");
 
     const interval = setInterval(() => {
       const now = new Date();
