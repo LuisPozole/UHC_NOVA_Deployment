@@ -63,7 +63,7 @@ export default function PublicTeamsTab() {
                   {t.members?.map(m => (
                     <img 
                       key={m.id}
-                      onClick={() => setSelectedUser(m)}
+                      onClick={() => setSelectedUser({ ...m, teamName: t.name })}
                       src={m.avatarUrl ? `http://localhost:5000${m.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${m.username}`}
                       alt={m.username}
                       className="inline-block h-10 w-10 rounded-full ring-2 ring-gray-900 object-cover bg-gray-800 cursor-pointer hover:scale-110 hover:-translate-y-1 transition-all relative z-10 hover:z-20 shadow-lg"
@@ -132,6 +132,8 @@ export default function PublicTeamsTab() {
               onContactClick={() => setSelectedUser(null)}
               avatarUrl={selectedUser.avatarUrl ? `http://localhost:5000${selectedUser.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${selectedUser.username}`}
               showUserInfo={true}
+              bio={selectedUser.bio}
+              teamName={selectedUser.teamName}
               enableTilt={true}
               enableMobileTilt={true}
               behindGlowColor={selectedUser.teamId ? "rgba(239, 68, 68, 0.4)" : "rgba(16, 185, 129, 0.4)"}
