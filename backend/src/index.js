@@ -268,6 +268,11 @@ app.post('/api/teams/disband', authMiddleware, async (req, res) => {
       where: { teamId: user.teamId }
     });
 
+    // Delete all applications for this team (fix foreign key constraint)
+    await prisma.application.deleteMany({
+      where: { teamId: user.teamId }
+    });
+
     // Delete team
     await prisma.team.delete({
       where: { id: user.teamId }

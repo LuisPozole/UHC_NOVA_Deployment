@@ -1,15 +1,32 @@
-import { useState, useRef } from 'react';
-import { Users, Plus, Check, ShieldAlert, LogOut, Trash2, UploadCloud } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Users, Plus, Check, ShieldAlert, LogOut, Trash2, UploadCloud, X, CreditCard, DollarSign, Copy } from 'lucide-react';
 import { sileo } from 'sileo';
 
-export default function TeamTab({ team, invitations, user, onReload }) {
+export default function TeamTab({ team, invitations, user, onReload, setHideDock }) {
   const [teamName, setTeamName] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [registryFile, setRegistryFile] = useState(null);
   const [isRegistering, setIsRegistering] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   
   const fileInputRef = useRef(null);
   const token = localStorage.getItem('token');
+
+  useEffect(() => {
+    return () => {
+      if (setHideDock) setHideDock(false);
+    };
+  }, [setHideDock]);
+
+  const handleOpenModal = () => {
+    setIsPaymentModalOpen(true);
+    if (setHideDock) setHideDock(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsPaymentModalOpen(false);
+    if (setHideDock) setHideDock(false);
+  };
 
   const handleCreateTeam = async (e) => {
     e.preventDefault();
@@ -109,6 +126,9 @@ export default function TeamTab({ team, invitations, user, onReload }) {
   };
 
   const handleDisband = async () => {
+    const confirmDelete = window.confirm('¿Estás seguro de deshacer tu escuadra? (El costo de inscripción no es rembolsable)');
+    if (!confirmDelete) return;
+
     try {
       const res = await fetch('http://localhost:5000/api/teams/disband', {
         method: 'POST', headers: { 'Authorization': `Bearer ${token}` }
@@ -138,6 +158,7 @@ export default function TeamTab({ team, invitations, user, onReload }) {
       if(!res.ok) throw new Error(data.error);
       sileo.success(data.message);
       setRegistryFile(null);
+      handleCloseModal();
       onReload();
     } catch(err) {
       sileo.error(err.message);
@@ -332,33 +353,12 @@ export default function TeamTab({ team, invitations, user, onReload }) {
 
                   {team.members?.length === 4 || team.allowIncomplete ? (
                     team.captainId === user?.id ? (
-                      <form onSubmit={handleRegister} className="flex flex-col gap-3">
-                        <input 
-                          type="file" 
-                          accept="image/*" 
-                          ref={fileInputRef} 
-                          className="hidden" 
-                          onChange={e => setRegistryFile(e.target.files[0])} 
-                        />
-                        <button 
-                          type="button" 
-                          onClick={() => fileInputRef.current.click()}
-                          className="w-full py-4 border-2 border-dashed border-gray-600 hover:border-gray-400 rounded-xl text-gray-400 hover:text-white transition flex flex-col items-center justify-center gap-2"
-                        >
-                          {registryFile ? <Check className="w-6 h-6 text-emerald-400" /> : <UploadCloud className="w-6 h-6" />}
-                          <span className="text-xs font-mono uppercase tracking-widest">
-                            {registryFile ? registryFile.name : 'Adjuntar Comprobante de Pago'}
-                          </span>
-                        </button>
-                        
-                        <button 
-                          type="submit" 
-                          disabled={!registryFile || isRegistering}
-                          className="w-full py-3 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 disabled:from-gray-700 disabled:to-gray-800 disabled:text-gray-500 text-white font-bold tracking-widest uppercase text-xs rounded-lg transition shadow-[0_0_15px_rgba(239,68,68,0.3)] disabled:shadow-none"
-                        >
-                          {isRegistering ? 'Transmitiendo...' : 'Asegurar Plaza Confidencial'}
-                        </button>
-                      </form>
+                      <button 
+                        onClick={handleOpenModal}
+                        className="w-full py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold tracking-widest uppercase text-xs rounded-lg transition shadow-[0_0_15px_rgba(16,185,129,0.3)] flex items-center justify-center gap-2"
+                      >
+                        <CreditCard className="w-4 h-4" /> PAGAR ESCUADRÓN
+                      </button>
                     ) : (
                       <div className="text-center text-[10px] text-gray-500 uppercase font-mono mt-4 leading-relaxed">
                         Solo el Comandante operativo puede gestionar el pase oficial.
@@ -425,6 +425,110 @@ export default function TeamTab({ team, invitations, user, onReload }) {
           )}
         </div>
       </div>
+
+      {/* PAYMENT MODAL */}
+      {isPaymentModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+          <div className="bg-gray-900 border border-emerald-500/30 p-6 rounded-2xl max-w-md w-full shadow-[0_0_30px_rgba(16,185,129,0.15)] relative">
+            <button 
+              onClick={handleCloseModal}
+              className="absolute top-4 right-4 text-gray-500 hover:text-white transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            
+            <div className="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
+              <DollarSign className="text-emerald-400 w-8 h-8" />
+              <h2 className="text-xl font-bold text-white uppercase">Información de Pago</h2>
+            </div>
+
+            <div className="space-y-6">
+              <div className="bg-gray-800/50 p-4 rounded-xl border border-gray-700">
+                <span className="text-xs text-gray-400 uppercase tracking-widest block mb-1">Monto Total a Cubrir</span>
+                <span className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">
+                  ${(team?.members?.length || 1) * 25} MXN
+                </span>
+                <p className="text-[10px] text-gray-500 mt-1 uppercase italic">
+                  ($25 MXN por cada recluta en el escuadrón)
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-gray-400" />
+                  Métodos de Pago
+                </h3>
+                
+                <div className="bg-gray-800 p-4 rounded-lg border border-gray-700 space-y-3 relative">
+                  <div>
+                    <span className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Pago Vía Transferencia u Oxxo</span>
+                    <div className="text-[10px] text-gray-300 uppercase block mb-1.5 space-y-0.5">
+                       <p><span className="font-bold text-emerald-400">Banco:</span> Nu Bank</p>
+                       <p><span className="font-bold text-emerald-400">Destinatario:</span> Luis Enrique De Santiago Colin</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 font-mono text-sm text-white tracking-widest bg-black/40 p-2 rounded border border-gray-600 select-all overflow-hidden text-center">
+                        5101 2542 3822 0032
+                      </div>
+                      <button 
+                        type="button" 
+                        onClick={() => {
+                          navigator.clipboard.writeText('5101254238220032');
+                          sileo.success('¡Número de tarjeta copiado!');
+                        }}
+                        className="bg-gray-700 hover:bg-gray-600 text-white p-2 rounded border border-gray-600 transition flex items-center justify-center shadow-lg w-10 h-10 shrink-0"
+                        title="Copiar tarjeta"
+                      >
+                        <Copy className="w-4 h-4 text-emerald-400" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-gray-700">
+                    <span className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Pago Vía PayPal (Internacional)</span>
+                    <a 
+                      href="https://www.paypal.com/qrcodes/p2pqrc/W3HF8J2J5C6GY" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs text-cyan-400 hover:text-cyan-300 underline break-all block"
+                    >
+                      https://www.paypal.com/qrcodes/p2pqrc/W3HF8J2J5C6GY
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <form onSubmit={handleRegister} className="flex flex-col gap-3 pt-4 border-t border-gray-700 mt-4">
+                <h3 className="text-xs font-bold text-white uppercase tracking-widest mb-1">Adjuntar Comprobante</h3>
+                <input 
+                  type="file" 
+                  accept="image/*,.pdf" 
+                  ref={fileInputRef} 
+                  className="hidden" 
+                  onChange={e => setRegistryFile(e.target.files[0])} 
+                />
+                <button 
+                  type="button" 
+                  onClick={() => fileInputRef.current.click()}
+                  className="w-full py-4 border-2 border-dashed border-gray-600 hover:border-gray-400 rounded-xl text-gray-400 hover:text-white transition flex flex-col items-center justify-center gap-2 bg-gray-900/50"
+                >
+                  {registryFile ? <Check className="w-6 h-6 text-emerald-400" /> : <UploadCloud className="w-6 h-6" />}
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-center">
+                    {registryFile ? registryFile.name : 'Haz clic para adjuntar comprobante (PDF o Imagen)'}
+                  </span>
+                </button>
+                
+                <button 
+                  type="submit" 
+                  disabled={!registryFile || isRegistering}
+                  className="w-full py-3 bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 disabled:from-gray-700 disabled:to-gray-800 disabled:text-gray-500 text-white font-bold tracking-widest uppercase text-xs rounded-lg transition shadow-[0_0_15px_rgba(16,185,129,0.3)] disabled:shadow-none mt-2"
+                >
+                  {isRegistering ? 'Procesando...' : 'Enviar Comprobante'}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

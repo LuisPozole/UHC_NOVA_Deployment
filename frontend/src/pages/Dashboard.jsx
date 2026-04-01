@@ -17,6 +17,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('home');
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isDockHidden, setIsDockHidden] = useState(false);
   
   const [team, setTeam] = useState(null);
   const [invitations, setInvitations] = useState([]);
@@ -172,7 +173,7 @@ export default function Dashboard() {
               className="max-w-7xl mx-auto"
             >
               {activeTab === 'home' && <HomeTab />}
-              {activeTab === 'team' && <TeamTab team={team} invitations={invitations} user={user} onReload={fetchDashboardData} />}
+              {activeTab === 'team' && <TeamTab team={team} invitations={invitations} user={user} onReload={fetchDashboardData} setHideDock={setIsDockHidden} />}
               {activeTab === 'public' && <PublicTeamsTab user={user} team={team} />}
               {activeTab === 'rules' && <RulesTab />}
               {activeTab === 'profile' && <ProfileTab user={user} onProfileUpdated={handleProfileUpdated} />}
@@ -183,16 +184,26 @@ export default function Dashboard() {
       </div>
 
       {/* Magic Dock Flotante */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-        <StylishDock
-          items={dockItems}
-          distance={120}
-          panelHeight={68}
-          baseItemSize={50}
-          magnification={75}
-          variant="glassmorphism" // Asumiendo que puedes pasar props de estilo a tu componente
-        />
-      </div>
+      <AnimatePresence>
+        {!isDockHidden && (
+          <motion.div 
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 150, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20 }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50"
+          >
+            <StylishDock
+              items={dockItems}
+              distance={120}
+              panelHeight={68}
+              baseItemSize={50}
+              magnification={75}
+              variant="glassmorphism"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Modal de Desconexión (Mejorado con AnimatePresence) */}
       <AnimatePresence>

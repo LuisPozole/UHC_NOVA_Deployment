@@ -1,0 +1,99 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "kykesaco@gmail.com",
+      "password": "$2b$10$rHuekwI0yQ1Z5Zqk3HFPKetcZjb76pXADJn6u876SDcTUH/anEQlW",
+      "username": "LuisPozole",
+      "resetPasswordToken": null,
+      "resetPasswordExpires": null,
+      "avatarUrl": null,
+      "bio": null,
+      "role": "USER",
+      "teamId": null,
+      "team": null,
+      "captainOf": null
+    },
+    {
+      "id": 2,
+      "email": "luis1pozole@gmail.com",
+      "password": "$2b$10$OULCmnqXl6jKJ9LUGHUI9OrsItTpwrr98A7NxgVR0GhEslpPQQkzC",
+      "username": "luis666",
+      "resetPasswordToken": null,
+      "resetPasswordExpires": null,
+      "avatarUrl": null,
+      "bio": null,
+      "role": "USER",
+      "teamId": null,
+      "team": null,
+      "captainOf": null
+    },
+    {
+      "id": 3,
+      "email": "180405c@gmail.com",
+      "password": "$2b$10$38ev7lPWkcNTOsxFO3ExlewqSTEINdO3ezNGbKpHkFUZow//14KJW",
+      "username": "luisexo",
+      "resetPasswordToken": null,
+      "resetPasswordExpires": null,
+      "avatarUrl": null,
+      "bio": null,
+      "role": "USER",
+      "teamId": null,
+      "team": null,
+      "captainOf": null
+    },
+    {
+      "id": 4,
+      "email": "luispozole33@gmail.com",
+      "password": "$2b$10$pCoKMjirSO9yKT9n0weKaeCm.061ACLhkc1C4FshbjV1KvLv8mlAq",
+      "username": "luisjeje",
+      "resetPasswordToken": null,
+      "resetPasswordExpires": null,
+      "avatarUrl": "/uploads/profiles/4-1774986821280.jpg",
+      "bio": "saca las panochas saca las panochas",
+      "role": "ADMIN",
+      "teamId": null,
+      "team": null,
+      "captainOf": {
+        "id": 4,
+        "name": "losmascapitos",
+        "captainId": 4,
+        "isRegistered": true,
+        "registrationStatus": "APPROVED",
+        "allowIncomplete": true,
+        "paymentProofUrl": "/uploads/receipts/receipt-4-1774988622374.jpeg"
+      }
+    }
+  ],
+  "teams": [
+    {
+      "id": 4,
+      "name": "losmascapitos",
+      "captainId": 4,
+      "isRegistered": true,
+      "registrationStatus": "APPROVED",
+      "allowIncomplete": true,
+      "paymentProofUrl": "/uploads/receipts/receipt-4-1774988622374.jpeg"
+    }
+  ],
+  "apps": [
+    {
+      "id": 1,
+      "teamId": 4,
+      "applicantId": 2,
+      "status": "ACCEPTED",
+      "message": null,
+      "direction": "USER_TO_TEAM",
+      "createdAt": "2026-03-31T20:26:37.083Z"
+    },
+    {
+      "id": 2,
+      "teamId": 4,
+      "applicantId": 3,
+      "status": "ACCEPTED",
+      "message": null,
+      "direction": "USER_TO_TEAM",
+      "createdAt": "2026-03-31T20:39:33.215Z"
+    }
+  ]
+}
