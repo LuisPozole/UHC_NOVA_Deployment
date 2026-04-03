@@ -12,7 +12,7 @@ export default function AdminTab() {
 
   const fetchAdminData = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/admin/teams', {
+      const res = await fetch('/api/admin/teams', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -35,7 +35,7 @@ export default function AdminTab() {
 
   const handleApprove = async (teamId) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/teams/${teamId}/approve`, {
+      const res = await fetch(`/api/admin/teams/${teamId}/approve`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -53,7 +53,7 @@ export default function AdminTab() {
 
   const handleReject = async (teamId) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/teams/${teamId}/reject`, {
+      const res = await fetch(`/api/admin/teams/${teamId}/reject`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -139,7 +139,7 @@ export default function AdminTab() {
               <div className="flex gap-4">
                 {team.paymentProofUrl && (
                   <button 
-                    onClick={() => setSelectedReceipt(`http://localhost:5000${team.paymentProofUrl}`)}
+                    onClick={() => setSelectedReceipt(`${team.paymentProofUrl}`)}
                     className="flex flex-col items-center justify-center p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/20 transition"
                     title="Ver Comprobante"
                   >

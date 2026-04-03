@@ -16,7 +16,7 @@ export default function PublicTeamsTab({ user, team }) {
     setIsApplying(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`http://localhost:5000/api/applications/${teamId}`, {
+      const res = await fetch(`/api/applications/${teamId}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: messageText })
@@ -37,7 +37,7 @@ export default function PublicTeamsTab({ user, team }) {
     setIsApplying(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`http://localhost:5000/api/applications/invite-wolf/${userId}`, {
+      const res = await fetch(`/api/applications/invite-wolf/${userId}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: messageText })
@@ -58,7 +58,7 @@ export default function PublicTeamsTab({ user, team }) {
     const token = localStorage.getItem('token');
     if (!token) return;
 
-    fetch('http://localhost:5000/api/teams/all', {
+    fetch('/api/teams/all', {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then(res => res.json())
@@ -108,7 +108,7 @@ export default function PublicTeamsTab({ user, team }) {
                   </div>
                   <div className="flex -space-x-3 overflow-hidden ml-1 mb-2 p-1">
                     {t.members?.map(m => (
-                      <img key={m.id} onClick={() => setSelectedUser(m)} src={m.avatarUrl ? `http://localhost:5000${m.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${m.username}`} alt={m.username} className="inline-block h-10 w-10 rounded-full ring-2 ring-gray-900 object-cover bg-gray-800 cursor-pointer hover:scale-110 hover:-translate-y-1 transition-all relative z-10 hover:z-20 shadow-lg" title={m.username} />
+                      <img key={m.id} onClick={() => setSelectedUser(m)} src={m.avatarUrl ? `${m.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${m.username}`} alt={m.username} className="inline-block h-10 w-10 rounded-full ring-2 ring-gray-900 object-cover bg-gray-800 cursor-pointer hover:scale-110 hover:-translate-y-1 transition-all relative z-10 hover:z-20 shadow-lg" title={m.username} />
                     ))}
                     {Array.from({ length: Math.max(0, 4 - (t.members?.length || 0)) }).map((_, i) => (
                       <div key={`empty-${i}`} className="inline-block h-10 w-10 rounded-full ring-2 ring-gray-900 bg-gray-800 border border-dashed border-gray-600 flex items-center justify-center"><span className="text-gray-600 text-xs">?</span></div>
@@ -135,7 +135,7 @@ export default function PublicTeamsTab({ user, team }) {
                     <div className="flex justify-between items-end relative z-10">
                       <div className="flex -space-x-3 overflow-hidden ml-1 p-1">
                         {t.members?.map(m => (
-                          <img key={m.id} onClick={() => setSelectedUser(m)} src={m.avatarUrl ? `http://localhost:5000${m.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${m.username}`} alt={m.username} className="inline-block h-8 w-8 rounded-full ring-2 ring-gray-900 object-cover bg-gray-800 cursor-pointer hover:scale-110 hover:-translate-y-1 transition-all relative z-10 hover:z-20 shadow-lg" title={m.username} />
+                          <img key={m.id} onClick={() => setSelectedUser(m)} src={m.avatarUrl ? `${m.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${m.username}`} alt={m.username} className="inline-block h-8 w-8 rounded-full ring-2 ring-gray-900 object-cover bg-gray-800 cursor-pointer hover:scale-110 hover:-translate-y-1 transition-all relative z-10 hover:z-20 shadow-lg" title={m.username} />
                         ))}
                         {Array.from({ length: Math.max(0, 4 - (t.members?.length || 0)) }).map((_, i) => (
                           <div key={`empty-${i}`} className="inline-block h-8 w-8 rounded-full ring-2 ring-gray-900 bg-gray-800 border border-dashed border-orange-500/30 flex items-center justify-center"><span className="text-orange-500/40 text-[10px]">?</span></div>
@@ -170,7 +170,7 @@ export default function PublicTeamsTab({ user, team }) {
                 {loneWolvesTeams.map(t => (
                   <div key={t.id} className="glass-panel p-4 rounded-xl border border-cyan-500/20 hover:border-cyan-500/50 transition-colors relative overflow-hidden group">
                     <div className="flex items-center gap-4 relative z-10">
-                      <img onClick={() => setSelectedUser(t.members[0])} src={t.members[0]?.avatarUrl ? `http://localhost:5000${t.members[0]?.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${t.members[0]?.username}`} alt={t.members[0]?.username} className="h-12 w-12 rounded-full ring-2 ring-gray-900 object-cover bg-gray-800 cursor-pointer hover:scale-105 transition-all shadow-lg" />
+                      <img onClick={() => setSelectedUser(t.members[0])} src={t.members[0]?.avatarUrl ? `${t.members[0]?.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${t.members[0]?.username}`} alt={t.members[0]?.username} className="h-12 w-12 rounded-full ring-2 ring-gray-900 object-cover bg-gray-800 cursor-pointer hover:scale-105 transition-all shadow-lg" />
                       <div className="flex-1 overflow-hidden">
                         <h3 className="text-sm font-black text-white truncate">{t.members[0]?.username}</h3>
                         <p className="text-[10px] text-cyan-400 uppercase tracking-widest truncate">Aprobado Individual</p>
@@ -212,7 +212,7 @@ export default function PublicTeamsTab({ user, team }) {
               status="Operador Militar"
               contactText="Cerrar Expediente"
               onContactClick={() => setSelectedUser(null)}
-              avatarUrl={selectedUser.avatarUrl ? `http://localhost:5000${selectedUser.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${selectedUser.username}`}
+              avatarUrl={selectedUser.avatarUrl ? `${selectedUser.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${selectedUser.username}`}
               showUserInfo={true}
               bio={selectedUser.bio}
               teamName={selectedUser.teamName}

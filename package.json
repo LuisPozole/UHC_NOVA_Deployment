@@ -1,0 +1,17 @@
+{
+  "name": "uhc-nova-complete",
+  "version": "1.0.0",
+  "description": "Unified project for UHC NOVA deployment on Raspberry Pi",
+  "main": "backend/src/index.js",
+  "scripts": {
+    "postinstall": "cd backend && npm install && cd ../frontend && npm install",
+    "build": "cd frontend && npm run build",
+    "start": "node backend/src/index.js",
+    "pm2": "pm2 start ecosystem.config.js",
+    "prisma:generate": "cd backend && npx prisma generate",
+    "prisma:migrate": "cd backend && npx prisma migrate deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

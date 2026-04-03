@@ -27,7 +27,7 @@ export default function HomeTab() {
   }, []);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/teams/all', {
+    fetch('/api/teams/all', {
       headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
     })
       .then(res => res.json())

@@ -8,7 +8,7 @@ import { getCroppedImg } from '@/utils/cropImage';
 export default function ProfileTab({ user, onProfileUpdated }) {
   const [bio, setBio] = useState(user?.bio || '');
   const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState(user?.avatarUrl ? `http://localhost:5000${user.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${user?.username || 'U'}`);
+  const [preview, setPreview] = useState(user?.avatarUrl ? `${user.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${user?.username || 'U'}`);
   const [saving, setSaving] = useState(false);
   
   const [cropModalOpen, setCropModalOpen] = useState(false);
@@ -50,7 +50,7 @@ export default function ProfileTab({ user, onProfileUpdated }) {
     formData.append('bio', bio);
 
     try {
-      const res = await fetch('http://localhost:5000/api/users/profile', {
+      const res = await fetch('/api/users/profile', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`

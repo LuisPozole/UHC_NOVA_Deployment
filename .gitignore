@@ -9,7 +9,7 @@ backend/.env
 frontend/.env
 
 # Build outputs (Archivos compilados)
-frontend/dist/
+# frontend/dist/  <-- Comentado para que se suba empaquetado a GitHub
 backend/dist/
 build/
 

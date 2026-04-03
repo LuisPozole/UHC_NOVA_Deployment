@@ -31,7 +31,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
   const handleCreateTeam = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:5000/api/teams', {
+      const res = await fetch('/api/teams', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ name: teamName })
@@ -50,7 +50,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
   const handleInvite = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:5000/api/teams/invite', {
+      const res = await fetch('/api/teams/invite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ inviteeEmail: inviteEmail })
@@ -68,7 +68,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
 
   const handleAcceptInvite = async (invId) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/invitations/${invId}/accept`, {
+      const res = await fetch(`/api/invitations/${invId}/accept`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -84,7 +84,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
 
   const handleAcceptApplication = async (appId) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/applications/${appId}/accept`, {
+      const res = await fetch(`/api/applications/${appId}/accept`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -100,7 +100,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
 
   const handleToggleIncomplete = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/teams/allow-incomplete', {
+      const res = await fetch('/api/teams/allow-incomplete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ allow: !team.allowIncomplete })
@@ -115,7 +115,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
 
   const handleLeave = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/teams/leave', {
+      const res = await fetch('/api/teams/leave', {
         method: 'POST', headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -130,7 +130,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
     if (!confirmDelete) return;
 
     try {
-      const res = await fetch('http://localhost:5000/api/teams/disband', {
+      const res = await fetch('/api/teams/disband', {
         method: 'POST', headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -149,7 +149,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
     formData.append('receipt', registryFile);
 
     try {
-      const res = await fetch('http://localhost:5000/api/teams/register', {
+      const res = await fetch('/api/teams/register', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: formData
@@ -198,7 +198,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
                     <li key={m.id} className="flex justify-between items-center p-3 bg-gray-800/60 rounded-lg border border-gray-700">
                       <div className="flex items-center gap-3">
                         <img 
-                          src={m.avatarUrl ? `http://localhost:5000${m.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${m.username}`}
+                          src={m.avatarUrl ? `${m.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${m.username}`}
                           alt={m.username}
                           className="w-8 h-8 rounded-full border border-gray-600 bg-gray-900 object-cover"
                         />
@@ -298,7 +298,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
                       <div key={app.id} className="text-xs text-gray-200 bg-orange-900/20 p-3 rounded flex flex-col gap-2 border border-orange-500/30">
                         <div className="flex justify-between items-center">
                           <div className="flex gap-2 items-center">
-                             <img src={app.applicant.avatarUrl ? `http://localhost:5000${app.applicant.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${app.applicant.username}`} className="w-6 h-6 rounded-full" />
+                             <img src={app.applicant.avatarUrl ? `${app.applicant.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${app.applicant.username}`} className="w-6 h-6 rounded-full" />
                              <span className="font-bold">{app.applicant.username}</span>
                           </div>
                           <button onClick={() => handleAcceptApplication(app.id)} className="bg-orange-600 hover:bg-orange-500 text-white px-2 py-1 rounded text-[10px] font-bold uppercase transition">

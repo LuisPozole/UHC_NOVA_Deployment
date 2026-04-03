@@ -27,7 +27,7 @@ function Navbar() {
             <>
               <Link to="/dashboard" className="flexItems text-gray-300 hover:text-white transition flex items-center gap-2 bg-gray-800/50 pr-4 rounded-full border border-gray-700/50 hover:border-gray-600">
                 <img 
-                  src={user.avatarUrl ? `http://localhost:5000${user.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${user.username}`}
+                  src={user.avatarUrl ? `${user.avatarUrl}` : `https://api.dicebear.com/7.x/initials/svg?seed=${user.username}`}
                   alt={user.username}
                   className="w-8 h-8 rounded-full border border-gray-600 bg-gray-900 object-cover"
                 />

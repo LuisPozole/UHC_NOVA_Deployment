@@ -30,7 +30,7 @@ export default function Dashboard() {
     setIsLoading(true);
     try {
       // Fetch User
-      const resUser = await fetch('http://localhost:5000/api/users/me', {
+      const resUser = await fetch('/api/users/me', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const userData = await resUser.json();
@@ -40,14 +40,14 @@ export default function Dashboard() {
       }
 
       // Fetch Team & Invitations
-      const resTeam = await fetch('http://localhost:5000/api/teams/mine', {
+      const resTeam = await fetch('/api/teams/mine', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const teamData = await resTeam.json();
       
       if (!teamData || teamData.error) {
         setTeam(null);
-        const resInv = await fetch('http://localhost:5000/api/invitations', {
+        const resInv = await fetch('/api/invitations', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const invData = await resInv.json();
