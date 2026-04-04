@@ -68,9 +68,9 @@ export default function ResetPassword() {
         <InteractiveGridBackground gridSize={44} gridColor="#1e1040" darkGridColor="#1e1040" effectColor="rgba(180,120,255,0.0)" darkEffectColor="rgba(180,120,255,0.55)" trailLength={6} glowRadius={32} showFade fadeIntensity={18} idleRandomCount={4} idleSpeed={0.15}/>
       </div>
 
-      <div style={{ position:'fixed', inset:0, zIndex:10, display:'flex', fontFamily:"'Barlow', sans-serif", color:'#fff', alignItems:'center', justifyContent:'center', padding:'2rem' }}>
+      <div style={{ position:'fixed', inset:0, zIndex:10, display:'flex', fontFamily:"'Barlow', sans-serif", color:'#fff', alignItems:'center', justifyContent:'center', padding:'1rem', overflowY:'auto', WebkitOverflowScrolling:'touch' }}>
         <div style={{
-          width: '100%', maxWidth: 480, position: 'relative', borderRadius: 20, padding: '2.5rem',
+          width: '100%', maxWidth: 480, position: 'relative', borderRadius: 16, padding: 'clamp(1.5rem, 4vw, 2.5rem)',
           background: 'rgba(4,3,14,0.75)', backdropFilter: 'blur(20px)', border: '1px solid rgba(120,80,200,0.25)',
           opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(24px)',
           transition: 'opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1)',

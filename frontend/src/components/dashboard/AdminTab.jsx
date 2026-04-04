@@ -77,17 +77,17 @@ export default function AdminTab() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <h1 className="text-4xl font-black italic mb-2 uppercase text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-cyan-400">
+      <h1 className="text-2xl md:text-4xl font-black italic mb-2 uppercase text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-cyan-400">
         Alto Mando
       </h1>
       <p className="text-gray-400 mb-8 font-mono text-sm">Panel de Autorización de Participantes Oficiales.</p>
 
       {/* Progress Bar */}
-      <div className="glass-panel p-8 rounded-2xl mb-8 border border-emerald-500/20">
+      <div className="glass-panel p-4 md:p-8 rounded-2xl mb-6 md:mb-8 border border-emerald-500/20">
         <div className="flex justify-between items-end mb-4">
           <div>
-            <h3 className="text-emerald-400 font-bold uppercase tracking-widest text-sm mb-1">Cupos Aprobados</h3>
-            <div className="text-5xl font-black text-white italic">{stats.approvedCount} <span className="text-2xl text-gray-500">/ {stats.maxCount}</span></div>
+            <h3 className="text-emerald-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-1">Cupos Aprobados</h3>
+            <div className="text-3xl md:text-5xl font-black text-white italic">{stats.approvedCount} <span className="text-xl md:text-2xl text-gray-500">/ {stats.maxCount}</span></div>
           </div>
           <div className="text-right">
             <ShieldAlert className="w-12 h-12 text-emerald-500/50 mb-2 inline-block" />
@@ -113,7 +113,7 @@ export default function AdminTab() {
           </div>
         ) : (
           teams.map(team => (
-            <div key={team.id} className="glass-panel p-6 rounded-2xl border border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 transition hover:border-emerald-500/30">
+            <div key={team.id} className="glass-panel p-4 md:p-6 rounded-2xl border border-white/5 flex flex-col gap-4 md:flex-row md:items-center justify-between transition hover:border-emerald-500/30">
               
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">

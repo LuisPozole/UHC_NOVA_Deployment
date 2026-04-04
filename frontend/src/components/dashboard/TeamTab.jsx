@@ -169,13 +169,13 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <h1 className="text-4xl font-black italic mb-8 uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-400">
+      <h1 className="text-2xl md:text-4xl font-black italic mb-6 md:mb-8 uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-400">
         Comandancia
       </h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
         {/* TEAM SECTION */}
-        <div className="glass-panel p-8 rounded-2xl flex flex-col h-full border border-red-500/10 hover:border-red-500/20 transition">
+        <div className="glass-panel p-4 md:p-8 rounded-2xl flex flex-col h-full border border-red-500/10 hover:border-red-500/20 transition">
           <div className="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
             <Users className="text-red-400 w-8 h-8" />
             <h2 className="text-2xl font-bold text-white uppercase">Tu Equipo</h2>
@@ -183,7 +183,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
 
           {team ? (
             <div className="flex-1 flex flex-col">
-              <h3 className="text-xl text-orange-400 font-black tracking-wider uppercase mb-1 flex items-center gap-3">
+              <h3 className="text-base md:text-xl text-orange-400 font-black tracking-wider uppercase mb-1 flex items-center gap-2 flex-wrap">
                 {team.name}
                 {team.registrationStatus === 'APPROVED' && <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 px-2 py-1 rounded">REGISTRADO</span>}
                 {team.registrationStatus === 'PENDING' && <span className="text-[10px] bg-amber-500/20 text-amber-400 border border-amber-500/50 px-2 py-1 rounded">REVISIÓN</span>}
@@ -395,7 +395,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
         </div>
 
         {/* INVITATIONS SECTION */}
-        <div className="glass-panel p-8 rounded-2xl h-full flex flex-col border border-emerald-500/10 hover:border-emerald-500/20 transition">
+        <div className="glass-panel p-4 md:p-8 rounded-2xl h-full flex flex-col border border-emerald-500/10 hover:border-emerald-500/20 transition">
           <div className="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
             <ShieldAlert className="text-emerald-400 w-8 h-8" />
             <h2 className="text-2xl font-bold text-white uppercase">Reclutamiento</h2>
@@ -429,7 +429,7 @@ export default function TeamTab({ team, invitations, user, onReload, setHideDock
       {/* PAYMENT MODAL */}
       {isPaymentModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-          <div className="bg-gray-900 border border-emerald-500/30 p-6 rounded-2xl max-w-md w-full shadow-[0_0_30px_rgba(16,185,129,0.15)] relative">
+          <div className="bg-gray-900 border border-emerald-500/30 p-4 md:p-6 rounded-2xl max-w-md w-full shadow-[0_0_30px_rgba(16,185,129,0.15)] relative max-h-[90vh] overflow-y-auto">
             <button 
               onClick={handleCloseModal}
               className="absolute top-4 right-4 text-gray-500 hover:text-white transition"

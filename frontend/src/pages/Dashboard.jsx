@@ -155,7 +155,7 @@ export default function Dashboard() {
       </div>
 
       {/* Contenido Principal */}
-      <div className="relative z-10 w-full min-h-[calc(100vh-6rem)] pb-32 px-4 md:px-8 pt-8">
+      <div className="relative z-10 w-full min-h-[calc(100vh-6rem)] min-h-[calc(100dvh-6rem)] pb-28 md:pb-32 px-3 md:px-8 pt-4 md:pt-8">
         
         {isLoading ? (
           <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
@@ -191,8 +191,17 @@ export default function Dashboard() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 150, opacity: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 20 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50"
+            className="fixed bottom-3 md:bottom-6 left-1/2 -translate-x-1/2 z-50"
           >
+            <StylishDock
+              items={dockItems}
+              distance={80}
+              panelHeight={56}
+              baseItemSize={40}
+              magnification={60}
+              variant="glassmorphism"
+              className="md:hidden"
+            />
             <StylishDock
               items={dockItems}
               distance={120}
@@ -200,6 +209,7 @@ export default function Dashboard() {
               baseItemSize={50}
               magnification={75}
               variant="glassmorphism"
+              className="hidden md:flex"
             />
           </motion.div>
         )}

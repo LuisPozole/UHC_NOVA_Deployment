@@ -54,7 +54,7 @@ export default function HomeTab() {
         animated={true}
         colors={['#ef4444', '#f97316', '#b478ff']}
       >
-        <div className="relative overflow-hidden rounded-[24px] glass-panel p-8 lg:p-12 border border-red-500/20 w-full h-full">
+        <div className="relative overflow-hidden rounded-[24px] glass-panel p-4 sm:p-6 lg:p-12 border border-red-500/20 w-full h-full">
           <div className="absolute top-0 right-0 w-64 h-64 bg-red-600/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-orange-600/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none" />
           
@@ -63,15 +63,15 @@ export default function HomeTab() {
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
               Inscripciones Abiertas
             </p>
-            <h1 className="text-4xl lg:text-6xl font-black uppercase italic mb-6 text-transparent bg-clip-text bg-gradient-to-br from-white via-gray-200 to-gray-500">
+            <h1 className="text-2xl sm:text-4xl lg:text-6xl font-black uppercase italic mb-4 md:mb-6 text-transparent bg-clip-text bg-gradient-to-br from-white via-gray-200 to-gray-500 px-2">
               Comienza la cuenta atrás
             </h1>
             
-            <div className="flex gap-4 lg:gap-8 justify-center mt-4">
+            <div className="flex gap-3 sm:gap-4 lg:gap-8 justify-center mt-4 flex-wrap">
               {Object.entries(timeLeft).map(([unit, val]) => (
                 <div key={unit} className="flex flex-col items-center">
-                  <div className="bg-gray-900/80 border border-gray-700/50 w-16 h-16 lg:w-20 lg:h-20 rounded-xl flex items-center justify-center shadow-inner">
-                    <span className="text-3xl lg:text-4xl font-black text-white font-mono">{String(val).padStart(2, '0')}</span>
+                  <div className="bg-gray-900/80 border border-gray-700/50 w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-xl flex items-center justify-center shadow-inner">
+                    <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-white font-mono">{String(val).padStart(2, '0')}</span>
                   </div>
                   <span className="text-gray-400 text-xs font-bold uppercase tracking-widest mt-2">{
                     unit === 'd' ? 'Días' : unit === 'h' ? 'Horas' : unit === 'm' ? 'Mins' : 'Segs'

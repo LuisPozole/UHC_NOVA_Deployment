@@ -78,7 +78,7 @@ export default function PublicTeamsTab({ user, team }) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 min-h-full flex flex-col">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
-        <h1 className="text-4xl font-black italic uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-400">
+        <h1 className="text-2xl md:text-4xl font-black italic uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-400">
           Barracones
         </h1>
         
@@ -99,9 +99,9 @@ export default function PublicTeamsTab({ user, team }) {
           {/* OFICIALES */}
           <div>
             <h2 className="text-sm text-gray-400 font-bold tracking-[0.2em] uppercase mb-4 border-b border-gray-800 pb-2">Titanes Oficiales</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
               {officialTeams.map(t => (
-                <div key={t.id} className="glass-panel p-5 rounded-2xl hover:border-red-500/30 transition-colors border border-transparent">
+                <div key={t.id} className="glass-panel p-3 sm:p-5 rounded-xl sm:rounded-2xl hover:border-red-500/30 transition-colors border border-transparent">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="text-xl font-black text-white uppercase">{t.name}</h3>
                     <span className="text-xs font-mono bg-gray-800 text-gray-400 px-2 py-1 rounded">{t.members?.length}/4</span>
@@ -124,7 +124,7 @@ export default function PublicTeamsTab({ user, team }) {
           {isLoboSolitario && (
             <div>
               <h2 className="text-sm text-orange-400 font-bold tracking-[0.2em] uppercase mb-4 border-b border-orange-500/20 pb-2">Escuadras Buscando Lobos</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
                 {recruitingTeams.map(t => (
                   <div key={t.id} className="glass-panel p-5 rounded-2xl border border-orange-500/20 hover:border-orange-500/50 transition-colors relative overflow-hidden group">
                     <div className="absolute top-0 right-0 w-20 h-20 bg-orange-500/10 blur-xl pointer-events-none rounded-full -mr-10 -mt-10" />
@@ -166,7 +166,7 @@ export default function PublicTeamsTab({ user, team }) {
           {isIncompleteLeader && (
             <div>
               <h2 className="text-sm text-cyan-400 font-bold tracking-[0.2em] uppercase mb-4 border-b border-cyan-500/20 pb-2">Lobos Solitarios Registrados</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
                 {loneWolvesTeams.map(t => (
                   <div key={t.id} className="glass-panel p-4 rounded-xl border border-cyan-500/20 hover:border-cyan-500/50 transition-colors relative overflow-hidden group">
                     <div className="flex items-center gap-4 relative z-10">

@@ -3,13 +3,13 @@ import { ScrollText, Trophy } from 'lucide-react';
 export default function RulesTab() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto py-4">
-      <h1 className="text-4xl font-black italic uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-400 mb-8 text-center">
+      <h1 className="text-2xl md:text-4xl font-black italic uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-400 mb-6 md:mb-8 text-center">
         El Códex Oficial
       </h1>
 
       <div className="space-y-8">
         {/* Rules Section */}
-        <section className="glass-panel p-8 rounded-2xl relative overflow-hidden">
+        <section className="glass-panel p-4 md:p-8 rounded-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none" />
           
           <div className="flex items-center gap-4 mb-6 border-b border-gray-700/50 pb-4 relative z-10">
@@ -53,7 +53,7 @@ export default function RulesTab() {
         </section>
 
         {/* Prizes Section */}
-        <section className="glass-panel p-8 rounded-2xl relative overflow-hidden border border-emerald-500/20">
+        <section className="glass-panel p-4 md:p-8 rounded-2xl relative overflow-hidden border border-emerald-500/20">
           <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-600/10 rounded-full blur-2xl -ml-20 -mb-20 pointer-events-none" />
           
           <div className="flex items-center gap-4 mb-6 border-b border-gray-700/50 pb-4 relative z-10">

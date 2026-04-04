@@ -73,14 +73,14 @@ export default function ProfileTab({ user, onProfileUpdated }) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-5xl mx-auto py-8">
       
-      <div className="glass-panel p-8 md:p-12 rounded-2xl relative overflow-hidden">
+      <div className="glass-panel p-4 sm:p-6 md:p-12 rounded-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
         
-        <h1 className="text-3xl font-black italic uppercase text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400 mb-8 text-center relative z-10 w-full mb-12">
+        <h1 className="text-xl md:text-3xl font-black italic uppercase text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400 mb-6 md:mb-8 text-center relative z-10 w-full md:mb-12">
           Gestión del Expediente
         </h1>
 
-        <div className="flex flex-col lg:flex-row gap-12 relative z-10 w-full items-center lg:items-start justify-center">
+        <div className="flex flex-col lg:flex-row gap-8 md:gap-12 relative z-10 w-full items-center lg:items-start justify-center">
           
           {/* Left Panel: ProfileCard Preview */}
           <div className="flex flex-col items-center">

@@ -20,13 +20,14 @@ function Navbar() {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-[#05060A]/80 backdrop-blur-xl border-b border-white/5 py-4 shadow-2xl' : 'bg-transparent py-6'}`}>
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+    <>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-[#05060A]/80 backdrop-blur-xl border-b border-white/5 py-3 md:py-4 shadow-2xl' : 'bg-transparent py-4 md:py-6'}`}>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 flex justify-between items-center">
         <div className="flex items-center gap-3 cursor-pointer group pointer-events-auto">
           <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-tr from-[#E945F5] to-[#2F4BC0] group-hover:shadow-[0_0_20px_rgba(233,69,245,0.6)] transition-all duration-300">
             <Star size={16} className="text-white" />
           </div>
-          <span className="nova-title text-2xl tracking-widest text-white group-hover:text-[#E945F5] transition-colors">NOVA</span>
+          <span className="nova-title text-xl md:text-2xl tracking-widest text-white group-hover:text-[#E945F5] transition-colors">NOVA</span>
         </div>
         
         <div className="hidden md:flex items-center gap-8 nova-mono text-sm tracking-widest uppercase text-white/50 pointer-events-auto">
@@ -40,11 +41,28 @@ function Navbar() {
           </Link>
         </div>
 
-        <button className="md:hidden text-white/70 hover:text-white transition-colors pointer-events-auto" onClick={() => setMobileMenu(!mobileMenu)}>
-          {mobileMenu ? <X size={28} /> : <Menu size={28} />}
+        <button className="md:hidden text-white/70 hover:text-white transition-colors pointer-events-auto p-2" onClick={() => setMobileMenu(!mobileMenu)}>
+          {mobileMenu ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
     </nav>
+
+    {/* Mobile Menu Overlay */}
+    {mobileMenu && (
+      <div className="fixed inset-0 z-[60] bg-[#05060A]/95 backdrop-blur-2xl flex flex-col items-center justify-center gap-8 animate-[fadeUp_0.2s_ease-out] pointer-events-auto">
+        <button className="absolute top-4 right-4 text-white/70 hover:text-white p-2" onClick={() => setMobileMenu(false)}>
+          <X size={28} />
+        </button>
+        <a href="#features" onClick={() => setMobileMenu(false)} className="nova-mono text-xl tracking-widest uppercase text-white/70 hover:text-white transition-colors">Mecánicas</a>
+        <a href="#prizes" onClick={() => setMobileMenu(false)} className="nova-mono text-xl tracking-widest uppercase text-white/70 hover:text-amber-400 transition-colors">Premios</a>
+        <a href="#timeline" onClick={() => setMobileMenu(false)} className="nova-mono text-xl tracking-widest uppercase text-white/70 hover:text-white transition-colors">Fases</a>
+        <div className="w-24 h-px bg-white/10" />
+        <Link to="/register" onClick={() => setMobileMenu(false)} className="px-8 py-3 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 hover:border-[#E945F5]/50 text-white transition-all flex items-center gap-2 nova-mono text-sm tracking-widest uppercase">
+          ENTRAR AL DRAFT <ArrowRight size={14} />
+        </Link>
+      </div>
+    )}
+    </>
   );
 }
 
@@ -60,7 +78,7 @@ function StarField() {
     resize();
     window.addEventListener('resize', resize);
 
-    const STAR_COUNT = 100;
+    const STAR_COUNT = window.innerWidth < 768 ? 40 : 100;
     const stars = Array.from({ length: STAR_COUNT }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
@@ -115,7 +133,7 @@ function Counter({ to, suffix = '' }) {
 
 /* ─── Botones Modernos ─── */
 function Btn({ to, children, variant = 'primary', icon }) {
-  const base = 'relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold text-sm tracking-widest uppercase transition-all duration-500 overflow-hidden group pointer-events-auto';
+  const base = 'relative inline-flex items-center justify-center gap-2 md:gap-3 px-6 md:px-8 py-3 md:py-4 rounded-full font-bold text-xs md:text-sm tracking-widest uppercase transition-all duration-500 overflow-hidden group pointer-events-auto';
   
   if (variant === 'primary') {
     return (
@@ -147,11 +165,11 @@ function LiveTicker() {
   }, [messages.length]);
 
   return (
-    <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 backdrop-blur-sm w-max mx-auto mb-8 pointer-events-auto">
-      <div className="flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20">
+    <div className="flex items-center gap-2 md:gap-3 bg-white/5 border border-white/10 rounded-full px-3 md:px-4 py-1.5 backdrop-blur-sm w-max max-w-[90vw] mx-auto mb-6 md:mb-8 pointer-events-auto">
+      <div className="flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 shrink-0">
         <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></div>
       </div>
-      <span className="text-xs font-mono text-white/60 tracking-wider overflow-hidden whitespace-nowrap" style={{ maxWidth: '200px' }}>
+      <span className="text-[10px] md:text-xs font-mono text-white/60 tracking-wider overflow-hidden whitespace-nowrap text-ellipsis" style={{ maxWidth: '220px' }}>
         <span key={idx} className="inline-block animate-[fadeUp_0.3s_ease-out]">{messages[idx]}</span>
       </span>
     </div>
@@ -188,13 +206,13 @@ function CountdownTimer() {
   });
 
   return (
-    <div className="flex gap-4 justify-center pointer-events-auto mt-8 mb-12">
+    <div className="flex gap-2 sm:gap-3 md:gap-4 justify-center pointer-events-auto mt-6 md:mt-8 mb-8 md:mb-12 flex-wrap">
       {Object.keys(timeLeft).map((interval, i) => (
-        <div key={i} className="flex flex-col items-center glass-panel px-4 py-3 rounded-2xl border border-white/10 min-w-[80px]">
-          <span className="text-3xl font-bold font-sans text-white tracking-tighter">
+        <div key={i} className="flex flex-col items-center glass-panel px-3 sm:px-4 py-2 sm:py-3 rounded-xl sm:rounded-2xl border border-white/10 min-w-[60px] sm:min-w-[72px] md:min-w-[80px]">
+          <span className="text-xl sm:text-2xl md:text-3xl font-bold font-sans text-white tracking-tighter">
             {timeLeft[interval].toString().padStart(2, '0')}
           </span>
-          <span className="text-[10px] uppercase tracking-widest text-white/50 font-mono mt-1">
+          <span className="text-[8px] sm:text-[9px] md:text-[10px] uppercase tracking-widest text-white/50 font-mono mt-0.5 sm:mt-1">
             {interval}
           </span>
         </div>
@@ -239,13 +257,13 @@ function BentoCard({ title, desc, icon, className, color = "blue", large = false
         }}
       />
       
-      <div className={`relative z-10 p-8 flex flex-col ${large ? 'h-full justify-between' : 'gap-6'}`}>
-        <div className={`p-4 rounded-2xl bg-white/5 border border-white/10 w-max group-hover:scale-110 transition-transform duration-500 shadow-lg`}>
+      <div className={`relative z-10 p-5 md:p-8 flex flex-col ${large ? 'h-full justify-between' : 'gap-4 md:gap-6'}`}>
+        <div className={`p-3 md:p-4 rounded-xl md:rounded-2xl bg-white/5 border border-white/10 w-max group-hover:scale-110 transition-transform duration-500 shadow-lg`}>
           {icon}
         </div>
         <div>
-          <h3 className="text-2xl font-bold font-sans text-white mb-2 tracking-tight">{title}</h3>
-          <p className="text-white/50 text-sm leading-relaxed font-sans">{desc}</p>
+          <h3 className="text-xl md:text-2xl font-bold font-sans text-white mb-2 tracking-tight">{title}</h3>
+          <p className="text-white/50 text-xs md:text-sm leading-relaxed font-sans">{desc}</p>
         </div>
       </div>
     </div>
@@ -255,18 +273,18 @@ function BentoCard({ title, desc, icon, className, color = "blue", large = false
 /* ─── Timeline item ─── */
 function TimelineItem({ phase, title, desc, active }) {
   return (
-    <div className={`relative flex gap-8 group pointer-events-auto ${active ? '' : 'opacity-50 hover:opacity-100 transition-opacity duration-500'}`}>
+    <div className={`relative flex gap-4 md:gap-8 group pointer-events-auto ${active ? '' : 'opacity-50 hover:opacity-100 transition-opacity duration-500'}`}>
       <div className="flex flex-col items-center">
-        <div className={`w-14 h-14 rounded-full flex items-center justify-center font-bold text-sm border transition-all duration-500 shrink-0 nova-mono
+        <div className={`w-10 h-10 md:w-14 md:h-14 rounded-full flex items-center justify-center font-bold text-xs md:text-sm border transition-all duration-500 shrink-0 nova-mono
           ${active ? 'bg-white text-black border-white shadow-[0_0_30px_rgba(255,255,255,0.3)]' : 'bg-[#080a14] text-white/50 border-white/10 group-hover:border-white/30'}`}>
           {phase}
         </div>
-        <div className="w-[1px] flex-1 bg-gradient-to-b from-white/20 to-transparent mt-4 mb-2 group-hover:from-white/40 transition-colors" />
+        <div className="w-[1px] flex-1 bg-gradient-to-b from-white/20 to-transparent mt-3 md:mt-4 mb-2 group-hover:from-white/40 transition-colors" />
       </div>
-      <div className="pb-14 pt-2">
-        <p className="nova-mono text-xs tracking-widest uppercase text-emerald-400 mb-3">{active ? '● EN CURSO' : '● PRÓXIMAMENTE'}</p>
-        <h4 className="text-3xl font-bold font-sans text-white mb-3 tracking-tight">{title}</h4>
-        <p className="text-white/50 text-base leading-relaxed font-sans max-w-md">{desc}</p>
+      <div className="pb-8 md:pb-14 pt-1 md:pt-2">
+        <p className="nova-mono text-[10px] md:text-xs tracking-widest uppercase text-emerald-400 mb-2 md:mb-3">{active ? '● EN CURSO' : '● PRÓXIMAMENTE'}</p>
+        <h4 className="text-xl md:text-3xl font-bold font-sans text-white mb-2 md:mb-3 tracking-tight">{title}</h4>
+        <p className="text-white/50 text-sm md:text-base leading-relaxed font-sans max-w-md">{desc}</p>
       </div>
     </div>
   );
@@ -367,7 +385,7 @@ export default function Home() {
         <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[500px] bg-[#E945F5]/10 blur-[120px] rounded-full pointer-events-none z-[-1]" />
 
         {/* ══════════════ HERO ══════════════ */}
-        <section className="relative flex flex-col items-center justify-center min-h-screen text-center px-6 pt-32 pb-20 border-b border-white/5" style={{ zIndex: 2 }}>
+        <section className="relative flex flex-col items-center justify-center min-h-screen text-center px-4 md:px-6 pt-24 md:pt-32 pb-12 md:pb-20 border-b border-white/5" style={{ zIndex: 2 }}>
           
           <div className="relative z-10 flex flex-col items-center w-full">
             <div className="fade-up">
@@ -375,11 +393,11 @@ export default function Home() {
             </div>
 
             <h1 className="nova-title fade-up delay-1 leading-[0.85] mb-4 pointer-events-auto"
-              style={{ fontSize: 'clamp(5rem, 18vw, 14rem)', textShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
+              style={{ fontSize: 'clamp(3.5rem, 15vw, 14rem)', textShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
               <span className="text-nova-gradient">UHC</span> NOVA
             </h1>
 
-            <p className="fade-up delay-2 text-white/50 max-w-2xl mx-auto leading-relaxed text-lg font-light pointer-events-auto">
+            <p className="fade-up delay-2 text-white/50 max-w-2xl mx-auto leading-relaxed text-sm md:text-lg font-light pointer-events-auto px-2">
               El torneo de <strong className="text-white font-medium">Ultra Hardcore</strong> definitivo.
               Sobrevive, forja tu equipamiento y demuestra que tu <span className="nova-mono text-[10px] uppercase border border-white/20 px-2 py-0.5 rounded-md ml-1 text-white">TO4</span> domina la arena.
             </p>
@@ -389,7 +407,7 @@ export default function Home() {
               <CountdownTimer />
             </div>
 
-            <div className="fade-up delay-3 flex flex-col sm:flex-row gap-4 justify-center mb-24 w-full">
+            <div className="fade-up delay-3 flex flex-col sm:flex-row gap-3 md:gap-4 justify-center mb-12 md:mb-24 w-full px-4">
               <Btn to="/register" variant="primary" icon={<Zap size={18} />}>
                 Únete a la Batalla
               </Btn>
@@ -398,24 +416,24 @@ export default function Home() {
               </Btn>
             </div>
 
-            <div className="fade-up delay-4 w-full max-w-5xl glass-panel rounded-3xl p-8 shadow-2xl relative overflow-hidden pointer-events-auto">
+            <div className="fade-up delay-4 w-full max-w-5xl glass-panel rounded-2xl md:rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl relative overflow-hidden pointer-events-auto mx-auto">
               <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-white/5">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
                 <div className="flex flex-col items-center text-center">
-                  <span className="text-4xl font-bold font-sans text-white mb-1"><Counter to={50} /></span>
-                  <span className="text-xs tracking-widest uppercase text-white/40 font-semibold">Equipos</span>
+                  <span className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans text-white mb-1"><Counter to={50} /></span>
+                  <span className="text-[10px] md:text-xs tracking-widest uppercase text-white/40 font-semibold">Equipos</span>
                 </div>
                 <div className="flex flex-col items-center text-center">
-                  <span className="text-4xl font-bold font-sans text-white mb-1"><Counter to={200} /></span>
-                  <span className="text-xs tracking-widest uppercase text-white/40 font-semibold">Jugadores</span>
+                  <span className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans text-white mb-1"><Counter to={200} /></span>
+                  <span className="text-[10px] md:text-xs tracking-widest uppercase text-white/40 font-semibold">Jugadores</span>
                 </div>
                 <div className="flex flex-col items-center text-center">
-                  <span className="text-4xl font-bold font-sans text-white mb-1"><Counter to={4} suffix="v4" /></span>
-                  <span className="text-xs tracking-widest uppercase text-white/40 font-semibold">Formato</span>
+                  <span className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans text-white mb-1"><Counter to={4} suffix="v4" /></span>
+                  <span className="text-[10px] md:text-xs tracking-widest uppercase text-white/40 font-semibold">Formato</span>
                 </div>
                 <div className="flex flex-col items-center text-center">
-                  <span className="text-4xl font-bold font-sans text-white mb-1"><Counter to={1600} suffix="+" /></span>
-                  <span className="text-xs tracking-widest uppercase text-white/40 font-semibold">Premio (MXN)</span>
+                  <span className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans text-white mb-1"><Counter to={1600} suffix="+" /></span>
+                  <span className="text-[10px] md:text-xs tracking-widest uppercase text-white/40 font-semibold">Premio (MXN)</span>
                 </div>
               </div>
             </div>
@@ -423,21 +441,21 @@ export default function Home() {
         </section>
 
         {/* ══════════════ FEATURES (Bento Grid) ══════════════ */}
-        <section id="features" className="relative px-6 py-32 max-w-6xl mx-auto" style={{ zIndex: 2 }}>
-          <div className="mb-16 pointer-events-auto">
+        <section id="features" className="relative px-4 md:px-6 py-16 md:py-32 max-w-6xl mx-auto" style={{ zIndex: 2 }}>
+          <div className="mb-10 md:mb-16 pointer-events-auto">
             <div className="flex items-center gap-3 mb-4">
               <Activity size={18} className="text-[#E945F5]" />
-              <p className="nova-mono text-sm tracking-widest text-white/60 uppercase">Mecánicas Base</p>
+              <p className="nova-mono text-xs md:text-sm tracking-widest text-white/60 uppercase">Mecánicas Base</p>
             </div>
-            <h2 className="text-4xl md:text-6xl font-sans font-bold text-white tracking-tight">El entorno es <br/><span className="text-white/40">tu peor enemigo.</span></h2>
+            <h2 className="text-3xl md:text-6xl font-sans font-bold text-white tracking-tight">El entorno es <br/><span className="text-white/40">tu peor enemigo.</span></h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 auto-rows-auto md:auto-rows-[250px]">
             <BentoCard
               className="md:col-span-2 md:row-span-2"
               large={true}
               color="blue"
-              icon={<Users className="w-8 h-8 text-blue-400" />}
+              icon={<Users className="w-7 md:w-8 h-7 md:h-8 text-blue-400" />}
               title="Formato de Escuadrones TO4"
               desc="La comunicación es la clave de la supervivencia. Recluta a 3 aliados de confianza y regístrate como capitán. Coordinen recursos, compartan armadura y establezcan estrategias de emboscada."
             />
@@ -457,18 +475,19 @@ export default function Home() {
         </section>
 
         {/* ══════════════ PRIZE POOL (PODIO) ══════════════ */}
-        <section id="prizes" className="relative px-6 py-24 max-w-5xl mx-auto pointer-events-auto" style={{ zIndex: 2 }}>
-          <div className="text-center mb-20">
-            <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-amber-500/10 mb-6">
-              <Trophy size={32} className="text-amber-400" />
+        <section id="prizes" className="relative px-4 md:px-6 py-16 md:py-24 max-w-5xl mx-auto pointer-events-auto" style={{ zIndex: 2 }}>
+          <div className="text-center mb-12 md:mb-20">
+            <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-amber-500/10 mb-4 md:mb-6">
+              <Trophy size={28} className="text-amber-400 md:hidden" />
+              <Trophy size={32} className="text-amber-400 hidden md:block" />
             </div>
-            <h2 className="text-4xl md:text-6xl font-sans font-bold text-white tracking-tight mb-4">Botín de Guerra</h2>
-            <p className="text-white/50 text-lg max-w-xl mx-auto">La gloria es eterna, pero el oro ayuda a forjar tu leyenda. Así se distribuye el tesoro de NOVA.</p>
+            <h2 className="text-3xl md:text-6xl font-sans font-bold text-white tracking-tight mb-3 md:mb-4">Botín de Guerra</h2>
+            <p className="text-white/50 text-sm md:text-lg max-w-xl mx-auto px-2">La gloria es eterna, pero el oro ayuda a forjar tu leyenda. Así se distribuye el tesoro de NOVA.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-end">
             {/* 2do Lugar (Plata) */}
-            <div className="glass-panel rounded-3xl p-8 text-center border-t-4 border-slate-400 md:order-1 order-2 hover:-translate-y-2 transition-transform duration-300">
+            <div className="glass-panel rounded-2xl md:rounded-3xl p-5 md:p-8 text-center border-t-4 border-slate-400 md:order-1 order-2 hover:-translate-y-2 transition-transform duration-300">
               <div className="w-16 h-16 mx-auto bg-slate-400/10 rounded-full flex items-center justify-center mb-6">
                 <Award size={28} className="text-slate-400" />
               </div>
@@ -482,7 +501,7 @@ export default function Home() {
             </div>
 
             {/* 1er Lugar (Oro) - Más grande y en el centro */}
-            <div className="glass-panel rounded-3xl p-10 text-center border-t-4 border-amber-400 transform md:-translate-y-8 md:order-2 order-1 relative shadow-[0_0_50px_rgba(251,191,36,0.15)] hover:-translate-y-10 transition-transform duration-300 z-10 bg-[#0a0c1a]/95">
+            <div className="glass-panel rounded-2xl md:rounded-3xl p-6 md:p-10 text-center border-t-4 border-amber-400 transform md:-translate-y-8 md:order-2 order-1 relative shadow-[0_0_50px_rgba(251,191,36,0.15)] hover:md:-translate-y-10 transition-transform duration-300 z-10 bg-[#0a0c1a]/95">
               <div className="absolute -top-6 left-1/2 -translate-x-1/2">
                 <div className="bg-amber-400 text-[#05060A] text-[10px] font-bold uppercase tracking-widest px-4 py-1 rounded-full whitespace-nowrap">
                   Campeones Absolutos
@@ -502,7 +521,7 @@ export default function Home() {
             </div>
 
             {/* 3er Lugar (Bronce) */}
-            <div className="glass-panel rounded-3xl p-8 text-center border-t-4 border-orange-700 md:order-3 order-3 hover:-translate-y-2 transition-transform duration-300">
+            <div className="glass-panel rounded-2xl md:rounded-3xl p-5 md:p-8 text-center border-t-4 border-orange-700 md:order-3 order-3 hover:-translate-y-2 transition-transform duration-300">
               <div className="w-16 h-16 mx-auto bg-orange-700/10 rounded-full flex items-center justify-center mb-6">
                 <Award size={28} className="text-orange-600" />
               </div>
@@ -515,17 +534,17 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-12 flex justify-center">
-            <div className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/5 border border-white/10 text-xs text-white/40 font-mono">
-              <Info size={14} className="text-[#E945F5]" />
-              <span>* Los premios en efectivo están sujetos a una meta mínima de participación de equipos.</span>
+          <div className="mt-8 md:mt-12 flex justify-center px-2">
+            <div className="inline-flex items-center gap-2 px-3 md:px-5 py-2 md:py-3 rounded-full bg-white/5 border border-white/10 text-[10px] md:text-xs text-white/40 font-mono text-center">
+              <Info size={14} className="text-[#E945F5] shrink-0" />
+              <span>* Los premios están sujetos a una meta mínima de participación.</span>
             </div>
           </div>
         </section>
 
         {/* ══════════════ TIMELINE & FAQ ══════════════ */}
-        <section id="timeline" className="relative px-6 py-32" style={{ zIndex: 2 }}>
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-24 items-start">
+        <section id="timeline" className="relative px-4 md:px-6 py-16 md:py-32" style={{ zIndex: 2 }}>
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-24 items-start">
 
             <div>
               <div className="sticky top-32 pointer-events-auto">
@@ -566,16 +585,16 @@ export default function Home() {
         </section>
 
         {/* ══════════════ CTA FINAL ══════════════ */}
-        <section className="relative px-6 py-40 text-center overflow-hidden border-t border-white/5" style={{ zIndex: 2 }}>
+        <section className="relative px-4 md:px-6 py-20 md:py-40 text-center overflow-hidden border-t border-white/5" style={{ zIndex: 2 }}>
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-[600px] h-[300px] bg-[#2F4BC0]/20 blur-[100px] rounded-full" />
+            <div className="w-[400px] md:w-[600px] h-[200px] md:h-[300px] bg-[#2F4BC0]/20 blur-[80px] md:blur-[100px] rounded-full" />
           </div>
 
-          <div className="relative max-w-3xl mx-auto pointer-events-auto">
-            <h2 className="text-5xl md:text-7xl font-sans font-bold text-white tracking-tight mb-6">
+          <div className="relative max-w-3xl mx-auto pointer-events-auto px-2">
+            <h2 className="text-3xl sm:text-5xl md:text-7xl font-sans font-bold text-white tracking-tight mb-4 md:mb-6">
               El tiempo corre.
             </h2>
-            <p className="text-white/50 text-xl font-light mb-12">
+            <p className="text-white/50 text-base md:text-xl font-light mb-8 md:mb-12">
               Las inscripciones se cierran pronto. Asegura el lugar de tu escuadrón antes de que sea demasiado tarde.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -587,19 +606,19 @@ export default function Home() {
         </section>
 
         {/* ══════════════ FOOTER ══════════════ */}
-        <footer className="relative border-t border-white/5 bg-[#05060A] px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6 text-white/40 text-sm font-sans pointer-events-auto" style={{ zIndex: 2 }}>
+        <footer className="relative border-t border-white/5 bg-[#05060A] px-4 md:px-6 py-8 md:py-12 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 text-white/40 text-xs md:text-sm font-sans pointer-events-auto" style={{ zIndex: 2 }}>
           <div className="flex items-center gap-3">
-            <Star size={16} className="text-white/30" />
-            <span>© 2026 UHC NOVA. Diseñado para la gloria.</span>
+            <Star size={14} className="text-white/30" />
+            <span>© 2026 UHC NOVA.</span>
           </div>
-          <div className="flex gap-8 font-medium">
+          <div className="flex gap-4 md:gap-8 font-medium flex-wrap justify-center">
             <a href="#" className="hover:text-white transition-colors">Términos</a>
             <a href="#" className="hover:text-white transition-colors">Privacidad</a>
-            <a href="#" className="hover:text-white transition-colors">Discord Oficial</a>
+            <a href="#" className="hover:text-white transition-colors">Discord</a>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-full border border-white/5">
+          <div className="flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-white/5 rounded-full border border-white/5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] animate-pulse"></span>
-            <span className="text-xs font-medium text-white/70">Estado: ONLINE</span>
+            <span className="text-[10px] md:text-xs font-medium text-white/70">ONLINE</span>
           </div>
         </footer>
       </div>

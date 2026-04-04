@@ -21,18 +21,18 @@ const MainLayout = () => (
 
 // 2. Layout Minimalista para el Dashboard (solo logo)
 const DashboardLayout = () => (
-  <div className="flex flex-col min-h-screen">
-    <div className="p-6 pb-2 z-50">
+  <div className="flex flex-col min-h-screen min-h-[100dvh]">
+    <div className="p-4 md:p-6 pb-2 z-50">
       <div className="max-w-7xl mx-auto flex">
         <div className="flex items-center gap-2 group cursor-default">
-          <Gamepad2 className="w-8 h-8 text-red-500 transition" />
-          <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-red-500 to-amber-500">
+          <Gamepad2 className="w-6 h-6 md:w-8 md:h-8 text-red-500 transition" />
+          <span className="text-lg md:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-red-500 to-amber-500">
             UHC NOVA
           </span>
         </div>
       </div>
     </div>
-    <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-4 relative z-10">
+    <main className="flex-1 w-full max-w-7xl mx-auto px-2 md:px-4 py-2 md:py-4 relative z-10">
       <Outlet />
     </main>
   </div>

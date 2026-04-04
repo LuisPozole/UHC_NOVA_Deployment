@@ -94,6 +94,8 @@ export default function Register() {
       <div style={{
         position: 'fixed', inset: 0, zIndex: 10,
         display: 'flex', fontFamily: "'Barlow', sans-serif", color: '#fff',
+        overflowY: 'auto',
+        WebkitOverflowScrolling: 'touch',
       }}>
 
         {/* Panel izquierdo — Branding */}
@@ -127,8 +129,9 @@ export default function Register() {
         <div style={{
           width: '100%', maxWidth: 520,
           display: 'flex', flexDirection: 'column', justifyContent: 'center',
-          padding: 'clamp(2rem,5vw,4rem)',
+          padding: 'clamp(1.5rem,5vw,4rem)',
           overflowY: 'auto',
+          margin: '0 auto',
         }}>
 
           <div className="mob-logo" style={{
@@ -141,7 +144,7 @@ export default function Register() {
           </div>
 
           <div style={{
-            position: 'relative', borderRadius: 20, padding: '2.5rem',
+            position: 'relative', borderRadius: 16, padding: 'clamp(1.5rem, 4vw, 2.5rem)',
             background: 'rgba(4,3,14,0.75)',
             backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
             border: '1px solid rgba(120,80,200,0.25)',
