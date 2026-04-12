@@ -1,79 +1,67 @@
-# ⚔️ UHC NOVA Platform: E-Sports Tournament SaaS
+# ⚔️ Plataforma UHC NOVA: SaaS para Torneos E-Sports
 
 ![Dashboard View](screenshots/dashboard_full.png)
 
-**UHC NOVA** is a premium, full-stack tournament management system designed to automate competitive Ultra Hardcore (UHC) e-sports events. The platform provides a real-time dashboard, complex team-building hierarchies, and a secure administrative back-office. 
+**UHC NOVA** es un sistema de gestión de torneos *full-stack* de nivel premium, diseñado para automatizar y administrar eventos competitivos de e-sports en la modalidad Ultra Hardcore (UHC). La plataforma integra un panel de control en tiempo real, arquitecturas complejas para la jerarquización de equipos y un panel administrativo (*back-office*) altamente seguro.
 
-This project was developed with a strong emphasis on **Clean Code**, **RESTful API design**, and **Scalable Architecture**, making it a robust foundation adaptable to enterprise or SaaS environments.
+Desarrollado bajo estrictos estándares de **Clean Code**, diseño de **APIs RESTful** y una **Arquitectura Escalable**, este proyecto constituye una base tecnológica robusta, perfectamente adaptable a entornos empresariales o modelos SaaS (*Software as a Service*).
 
 ---
 
-## 💻 Tech Stack & Architecture
+## 💻 Stack Tecnológico y Arquitectura
 
-Built with modern, production-ready technologies to ensure maximum performance, security, and maintainability.
+Construido con tecnologías modernas orientadas a producción, garantizando el máximo rendimiento, seguridad y mantenibilidad del sistema.
 
-| Area | Technology | Purpose / Skills Demonstrated |
+| Área | Tecnología | Propósito / Implementación Técnica |
 |------|-----------|-------------------------------|
-| **Backend API** | Node.js (Express) | High-performance RESTful API endpoints, robust Middlewares. |
-| **Database** | Prisma ORM, SQLite | Type-safe queries, complex relational schema mapping, highly adaptable to **MongoDB** / **PostgreSQL**. |
-| **Frontend** | React, Vite, Tailwind CSS | Component-driven architecture, responsive modern design, SPAs. |
-| **Security** | JWT, Bcrypt | Stateless token authentication, encrypted password hashing. |
-| **UX & UI** | Motion (Framer), Radix | Complex visual interfaces, 60fps micro-animations (MagicDock). |
+| **Backend API** | Node.js (Express) | Endpoints RESTful de alto rendimiento, middlewares robustos de validación. |
+| **Base de Datos** | Prisma ORM, SQLite | Consultas *type-safe*, mapeo de esquemas relacionales complejos, migración ágil a **PostgreSQL** / **MongoDB**. |
+| **Frontend** | React, Vite, Tailwind CSS | Arquitectura orientada a componentes, diseño responsivo moderno, modelo SPA. |
+| **Seguridad** | JWT, Bcrypt | Autenticación *stateless* mediante tokens, hashing criptográfico de contraseñas. |
+| **UX & UI** | Motion (Framer), Radix | Interfaces visuales complejas, micro-animaciones fluidas a 60fps (ej. MagicDock). |
 
 ---
 
-## 🚀 Core Features & Implementation Examples
+## 🚀 Características Principales e Implementación
 
-### 1. Advanced Hierarchical Registration
-Designed a complex relational schema to support Squads of 4, with robust logic handling Captains and Recruits. This requires thorough API validation to ensure team integrity and capacity logic.
+### 1. Sistema Avanzado de Registro Jerárquico
+Diseño de un esquema relacional complejo para soportar Escuadrones (Squads) de 4 jugadores, implementando lógica robusta para la gestión de Capitanes y Reclutas. Esto incluye validaciones exhaustivas a nivel de API para garantizar la integridad de los equipos y las restricciones de capacidad.
 
-<img src="screenshots/registration.png" alt="Registration Form" width="800"/>
+<img src="screenshots/registration.png" alt="Formulario de Registro" width="800"/>
 
-### 2. Secure "Alto Mando" (Admin) Terminal
-A protected administrative backend heavily utilizing authorization middlewares. Allows administrators to evaluate data, review uploaded multimedia receipts locally, and transition game phases.
+### 2. Terminal Segura de "Alto Mando" (Back-office)
+Un panel administrativo protegido mediante estrictas capas de middlewares de autorización. Permite a los administradores evaluar métricas, auditar comprobantes multimedia subidos por los usuarios y gestionar las transiciones de las fases del torneo de manera centralizada.
 
-### 3. Dynamic Real-time Dashboards
-Crafted with React, implementing state management for real estate tracking (Rules, Mechanics, Tournaments countdown). Focus on modular, reusable UI components.
+### 3. Dashboards Dinámicos en Tiempo Real
+Interfaces construidas en React con gestión de estado avanzada para el monitoreo de la telemetría del evento (Reglamento, Mecánicas activas, Cuenta regresiva del torneo). Basado en una arquitectura de componentes UI modulares y altamente reutilizables.
 
-<img src="screenshots/mechanics.png" alt="Mechanics Interface" width="800"/>
+<img src="screenshots/mechanics.png" alt="Interfaz de Mecánicas" width="800"/>
 
-### 4. JWT-Based Authentication
-Secure access flow ensuring that only authenticated captains or admins have access to specific functional endpoints, actively guarding against unauthorized scaling.
+### 4. Autenticación Criptográfica Basada en JWT
+Flujo de acceso seguro que garantiza que únicamente los capitanes de equipo o administradores verificados puedan interactuar con endpoints sensibles, mitigando activamente ataques de escalada de privilegios o accesos no autorizados.
 
-<img src="screenshots/login.png" alt="Access Interface" width="800"/>
+<img src="screenshots/login.png" alt="Interfaz de Acceso" width="800"/>
 
 ---
 
-## ⚙️ Installation & Operation
+## ⚙️ Instalación y Despliegue
 
-The platform relies on two separated environments (Client and Server) that can be instantly booted with custom-built shell utilities.
+La plataforma opera bajo una arquitectura desacoplada (Cliente-Servidor) que puede ser inicializada de forma paralela y eficiente mediante scripts de automatización.
 
-### Quick Start
+### Inicio Rápido (Automatizado)
 ```powershell
-# In a Windows environment, simply execute the startup script
+# En entornos Windows, simplemente ejecuta el script de arranque
 .\start.ps1
-```
+Arranque Manual
+Backend (Puerto 3000):
 
-### Manual Boot
-
-**Backend (Port 3000):**
-```bash
+Bash
 cd backend
 npm install
 npm run dev
-```
+Frontend (Puerto 5173):
 
-**Frontend (Port 5173):**
-```bash
+Bash
 cd frontend
 npm install
 npm run dev
-```
-
----
-
-## 💡 Why This Project Matters
-
-This application goes beyond basic CRUD operations. It tackles real-world startup scenarios by combining **Data Integrity, Complex State Management, UI/UX aesthetics**, and **Security Architectures**. The principles applied here—such as keeping API services agnostic and separating business logic—demonstrate a high capability to adapt to tools like **Python/FastAPI**, **GCP**, or integrate AI APIs in future projects.
-
-_Hecho para guerreros. Creado por evsot71._
